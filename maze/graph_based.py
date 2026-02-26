@@ -1,0 +1,169 @@
+from multiprocessing import get_logger
+from winreg import DisableReflectionKey
+from controller import Robot, DistanceSensor, Motor, Camera # pyright: ignore
+from enum import Enum
+
+# robot constants
+TIME_STEP = 64
+MAX_SPEED = 6.28
+THRESHOLD = 90.0
+CAM_WIDTH = 52
+CAM_HEIGHT = 39
+MAZE_SIZE = 6
+
+# ------------------ create robot (boilerplate) ------------------
+robot = Robot()
+
+psNames = ['ps0','ps1','ps2','ps3','ps4','ps5','ps6','ps7']
+ps = []
+for name in psNames:
+    sensor = robot.getDevice(name)
+    sensor.enable(TIME_STEP)
+    ps.append(sensor)
+
+leftMotor = robot.getDevice('left wheel motor')
+rightMotor = robot.getDevice('right wheel motor')
+leftMotor.setPosition(float('inf'))
+rightMotor.setPosition(float('inf'))
+
+camera = robot.getDevice('camera')
+camera.enable(TIME_STEP)
+
+
+
+
+
+
+# ------------------ data structures ------------------
+
+class Node():
+    def __init__(self):
+        self.location = None # tuple representing the offset from the starting tile
+        # represents the four tiles that the tile is bordering
+        # [0] represents north, [1] -> east, [2] -> south, [3] -> west
+        self.neighbors = [None, None, None, None]
+
+class MazeSolver():
+    def __init__(self):
+        self.position = (0, 0)
+        self.stack = []
+        self.seen_tiles = []
+
+        # represents facing up, right, down, left (0, 1, 2, 3 respectively)
+        # always update with direction = direction % 4
+        self.direction = 0
+
+    # ------------------ maze functions ------------------
+    def get_location_plus_direction(self, location, direction):
+        if(direction == 0): # up
+            return (location[0], location[1] + 1)
+        if(direction == 1): # right
+            return (location[0] + 1, location[1])
+        if(direction == 2): # down
+            return (location[0], location[1] - 1)
+        if(direction == 3): # left
+            return (location[0] - 1, location[1])
+
+    def get_tile_at_location_if_seen(self, location):
+        for tile in self.seen_tiles:
+            if (tile.location == location):
+                return tile
+
+        return None
+
+    # assumes you are adding a tile that the robot can travel to from its current position
+    # makes a new tile, connects it to the tile that the robot is on, adds to seen and stack
+    def add_tile_in_front_if_not_seen(self, location):
+        tile_location = self.get_location_plus_direction(self.position, self.direction)
+
+        # check tile isn't in seen
+        if (self.get_tile_at_location_if_seen(tile_location) is not None):
+            return # tile is already seen, do nothing
+        
+        # create a new tile
+        new_tile = Node()
+
+        # link it to the tile that the robot is currently on
+        robot_current_tile = self.get_tile_at_location_if_seen(self.position)
+        robot_current_tile.neighbors[self.direction] = new_tile
+
+
+    # ------------------ movement helper functions ------------------
+    def stop(self):
+        leftMotor.setVelocity(0)
+        rightMotor.setVelocity(0)
+
+    # will turn almost a perfect 90 degree
+    # for solving, turn a little faster
+    def turn_left_90_slow(self):
+        self.stop()
+        leftMotor.setVelocity(-0.2524 * MAX_SPEED)
+        rightMotor.setVelocity(0.2524 * MAX_SPEED)
+        self.wait(22)
+        self.stop()
+        self.direction = (self.direction - 1) % 4 # turn, update direction
+        
+    def turn_right_90_slow(self):
+        self.stop()
+        leftMotor.setVelocity(0.2524 * MAX_SPEED)
+        rightMotor.setVelocity(-0.2524 * MAX_SPEED)
+        self.wait(22)
+        self.stop()
+        self.direction = (self.direction + 1) % 4 # turn, update direction
+
+    # goes ever so slightly less than a tile
+    # deviation is only noticable at 20+ tiles traveled straight
+    def straight(self):
+        self.stop()
+        leftMotor.setVelocity(MAX_SPEED)
+        rightMotor.setVelocity(MAX_SPEED)
+        self.wait(31)
+        self.stop()
+
+        # update location based on direction and current location
+        
+
+    def wait(self, val):
+        for _ in range(val):
+            robot.step(TIME_STEP)
+
+
+    # ------------------ camera operation ------------------
+    # simple implementation here
+    # works off the observation that when the puck is centered directly in the middle of a tile,
+    # the top row of pixels will only be that of the wall color
+    # simply take the midpoint of the top row of pixels and see what color it is
+    def is_facing_wall(self):
+        MID_X = CAM_WIDTH // 2
+        TOP_Y = 0
+        img = camera.getImage()
+        pixel_rgb = [camera.imageGetRed(img, CAM_WIDTH, MID_X, TOP_Y),
+                 camera.imageGetGreen(img, CAM_WIDTH, MID_X, TOP_Y),
+                 camera.imageGetBlue(img, CAM_WIDTH, MID_X, TOP_Y)]
+
+        return self.is_pixel_gray(pixel_rgb)
+
+    # maybe split into illuminated / non illuminated to keep track of direction?
+    # turning is already pretty good at keeping direction, so this may be unneccessary
+    def is_pixel_gray(self, pixel_rgb):
+        TOLERANCE = 10
+        # taken directly from imaging
+        ILLUMINATED_GRAY = [207, 208, 212]
+        SHADOWED_GRAY = [71, 76, 96]
+
+        # calculate difference in each r,g,b pixel
+        illuminated_difference = [abs(a - b) for a, b in zip(pixel_rgb, ILLUMINATED_GRAY)]
+        shadowed_difference = [abs(a - b) for a, b in zip(pixel_rgb, SHADOWED_GRAY)]
+        is_illuminated = (max(illuminated_difference) <= TOLERANCE)
+        is_shadowed = (max(shadowed_difference) <= TOLERANCE)
+
+        # if the max difference in either is under tolerance, then it is a red pixel
+        return is_illuminated or is_shadowed
+
+
+# ------------------ main ------------------
+def main():
+    pass
+    
+
+main()
