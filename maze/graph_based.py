@@ -72,6 +72,11 @@ class MazeSolver():
     # assumes you are adding a tile that the robot can travel to from its current position
     # makes a new tile, connects it to the tile that the robot is on, adds to seen and stack
     def process_tile_in_front(self):
+
+        # first, check if the thing that it is looking at is not a wall, if so, do nothing
+        if (self.is_facing_wall()):
+            return
+
         tile_location = self.get_location_plus_direction(self.position, self.direction)
 
         # create a new tile
@@ -129,6 +134,7 @@ class MazeSolver():
         self.stop()
 
         # update location based on direction and current location
+        self.position = self.get_location_plus_direction(self.position, self.direction)
         
 
     def wait(self, val):
@@ -168,9 +174,41 @@ class MazeSolver():
         # if the max difference in either is under tolerance, then it is a red pixel
         return is_illuminated or is_shadowed
 
+    def start(self):
+        # add the first tile to seen
+        starting_tile = Node()
+        starting_tile.location = (0,0)
+        self.seen_tile_locations.append(starting_tile)
+        
+        # do mapping first
+        # this should actually just map until all seen tiles are traversed
+        # testing
+        for _ in range(4):
+            self.process_tile_in_front()
+            self.turn_right_90_slow()
+        self.straight()
+        for _ in range(4):
+            self.process_tile_in_front()
+            self.turn_right_90_slow()
+        self.straight()
+        for _ in range(4):
+            self.process_tile_in_front()
+            self.turn_right_90_slow()
+
+        for tile in self.seen_tile_locations:
+            print("tile at: " + str(tile.location))
+            for neighbor in tile.neighbors:
+                if (neighbor is not None):
+                    print("has neighbor at: " + str(neighbor.location))
+            print()
+
+            
+
 
 # ------------------ main ------------------
 def main():
+    solver = MazeSolver()
+    solver.start()
     pass
     
 
