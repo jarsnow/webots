@@ -1,5 +1,3 @@
-from multiprocessing import get_logger
-from winreg import DisableReflectionKey
 from controller import Robot, DistanceSensor, Motor, Camera # pyright: ignore
 from enum import Enum
 
