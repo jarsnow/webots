@@ -92,6 +92,9 @@ class MazeSolver():
         # (dir + 2) % 4 is opposite direction
         new_tile.neighbors[(self.direction + 2) % 4] = robot_current_tile 
 
+        # add tile to seen
+        self.seen_tile_locations.append(new_tile)
+
 
     # ------------------ movement helper functions ------------------
     def stop(self):
