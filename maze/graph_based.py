@@ -47,7 +47,7 @@ class MazeSolver():
     def __init__(self):
         self.position = (0, 0)
         self.stack = []
-        self.seen_tiles = []
+        self.seen_tile_locations = []
 
         # represents facing up, right, down, left (0, 1, 2, 3 respectively)
         # always update with direction = direction % 4
@@ -65,7 +65,7 @@ class MazeSolver():
             return (location[0] - 1, location[1])
 
     def get_tile_at_location_if_seen(self, location):
-        for tile in self.seen_tiles:
+        for tile in self.seen_tile_locations:
             if (tile.location == location):
                 return tile
 
@@ -73,19 +73,26 @@ class MazeSolver():
 
     # assumes you are adding a tile that the robot can travel to from its current position
     # makes a new tile, connects it to the tile that the robot is on, adds to seen and stack
-    def add_tile_in_front_if_not_seen(self, location):
+    def process_tile_in_front(self):
         tile_location = self.get_location_plus_direction(self.position, self.direction)
+
+        # create a new tile
+        new_tile = Node()
+        new_tile.location = tile_location
 
         # check tile isn't in seen
         if (self.get_tile_at_location_if_seen(tile_location) is not None):
-            return # tile is already seen, do nothing
+            # if tile is already in seen, then the new_tile is actually one already seen
+            new_tile = self.get_tile_at_location_if_seen(self.get_location_plus_direction(self.position, self.direction))
+            return
         
-        # create a new tile
-        new_tile = Node()
-
         # link it to the tile that the robot is currently on
         robot_current_tile = self.get_tile_at_location_if_seen(self.position)
+        # link current with new tile
         robot_current_tile.neighbors[self.direction] = new_tile
+        # link new tile with current tile
+        # (dir + 2) % 4 is opposite direction
+        new_tile.neighbors[(self.direction + 2) % 4] = robot_current_tile 
 
 
     # ------------------ movement helper functions ------------------
