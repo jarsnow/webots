@@ -24,13 +24,9 @@ rightMotor = robot.getDevice('right wheel motor')
 leftMotor.setPosition(float('inf'))
 rightMotor.setPosition(float('inf'))
 
+print("cam enabled")
 camera = robot.getDevice('camera')
 camera.enable(TIME_STEP)
-
-
-
-
-
 
 # ------------------ data structures ------------------
 
@@ -72,6 +68,7 @@ class MazeSolver():
     # assumes you are adding a tile that the robot can travel to from its current position
     # makes a new tile, connects it to the tile that the robot is on, adds to seen and stack
     def process_tile_in_front(self):
+        print("processing tile")
 
         # first, check if the thing that it is looking at is not a wall, if so, do nothing
         if (self.is_facing_wall()):
@@ -209,9 +206,9 @@ class MazeSolver():
             self.turn_right_90_slow()
             
 
-
 # ------------------ main ------------------
 def main():
+    print("starting main")
     solver = MazeSolver()
     solver.start()
     pass
