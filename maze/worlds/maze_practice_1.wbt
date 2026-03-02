@@ -8,8 +8,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.3974709461622486 0.430561106052502 0.8103295508074064 1.7007827409902083
-  position 0.10466678739461077 -1.5842284141197305 1.749192868756596
+  orientation -0.3249892204887907 0.10467322225155871 0.9399071885614899 2.5536872820495455
+  position 1.706516237399482 -1.6749653145774943 1.3912823105316972
 }
 TexturedBackgroundLight {
   castShadows FALSE
@@ -225,7 +225,7 @@ Solid {
   boundingObject USE WALL_GEOMETRY
 }
 Solid {
-  translation 0.74 -0.627 0.04
+  translation 0.5 -0.627 0.04
   rotation 0 0 1 1.57079
   children [
     Shape {
@@ -414,7 +414,7 @@ Solid {
 }
 E-puck {
   translation 0.62 -0.62 3.55271e-15
-  rotation 0 0 1 -3.1415853071795863
+  rotation 0 0 1 7.33682e-06
   controller "graph_based"
   camera_fieldOfView 0.86
 }
