@@ -45,7 +45,7 @@ class MazeSolver():
     def __init__(self):
         self.position = (0, 0)
         self.stack = []
-        self.seen_tile_locations = []
+        self.seen_tiles= []
 
         # represents facing up, right, down, left (0, 1, 2, 3 respectively)
         # always update with direction = direction % 4
@@ -63,7 +63,7 @@ class MazeSolver():
             return (location[0] - 1, location[1])
 
     def get_tile_at_location_if_seen(self, location):
-        for tile in self.seen_tile_locations:
+        for tile in self.seen_tiles:
             if (tile.location == location):
                 return tile
 
@@ -98,7 +98,20 @@ class MazeSolver():
         new_tile.neighbors[(self.direction + 2) % 4] = robot_current_tile 
 
         # add tile to seen
-        self.seen_tile_locations.append(new_tile)
+        self.seen_tiles.append(new_tile)
+
+    def print_graph(self):
+        #find method to print graph in some readable format
+        #for every tile print location and neighbors location if they exist
+        for tile in self.seen_tiles: #loop over every tile in seen tiles
+            directions = ['N', 'S', 'E', 'W']
+            neighbors_str = []
+            for i, neighbor in enumerate(tile.neighbors): #for every tile loop over its neighbor list
+                if neighbor is not None:
+                    neighbors_str.append(f"{directions[i]}:{neighbor.location}") #if not one should be in format like N:(0,1)
+                
+            neighbors_display = ', '.join(neighbors_str) if neighbors_str else 'none' #joins all non neighbors into string or none if all 4 empty
+            print(f"Tile {tile.location} -> [{neighbors_display}]") #print tile own location followed by neighbors
 
 
     # ------------------ movement helper functions ------------------
@@ -178,7 +191,7 @@ class MazeSolver():
         # add the first tile to seen
         starting_tile = Node()
         starting_tile.location = (0,0)
-        self.seen_tile_locations.append(starting_tile)
+        self.seen_tiles.append(starting_tile)
         
         # do mapping first
         # this should actually just map until all seen tiles are traversed
@@ -194,14 +207,6 @@ class MazeSolver():
         for _ in range(4):
             self.process_tile_in_front()
             self.turn_right_90_slow()
-
-        for tile in self.seen_tile_locations:
-            print("tile at: " + str(tile.location))
-            for neighbor in tile.neighbors:
-                if (neighbor is not None):
-                    print("has neighbor at: " + str(neighbor.location))
-            print()
-
             
 
 
