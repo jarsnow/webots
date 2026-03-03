@@ -207,6 +207,10 @@ class MazeSolver():
 
     # ------------------ start (main function) ------------------
     def start(self):
+        leftMotor.setVelocity(0)
+        rightMotor.setVelocity(0)
+        self.wait(10)
+
         # add the first tile to seen
         starting_tile = Node()
         starting_tile.location = (0,0)
