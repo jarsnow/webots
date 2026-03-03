@@ -113,9 +113,26 @@ class MazeSolver():
 
         self.get_tile_at_location_if_seen(self.position).distance = 0
 
-        while len(unseen_tiles > 0):
-            # find the vertex in unseen_tiles that has the minimum distance
-            pass
+        while len(unseen_tiles) > 0:
+            # find the vertex, u, in unseen_tiles that has the minimum distance
+            u = unseen_tiles[0]
+            for tile in self.seen_tiles:
+                if (tile.distance < u.distance):
+                    u = tile
+
+            unseen_tiles.remove(u)
+
+            for neighbor in u.neighbors:
+                if neighbor is None:
+                    continue
+
+                alt = u.distance + 1 # 1 is the distance between u and any of its neighbors
+                if (alt < neighbor.distance):
+                    neighbor.distance = alt
+                    neighbor.previous = u
+
+        # traverse backwards from destination, following previous tile, until getting to current
+        destination_tile.
 
 
     def print_graph(self):
@@ -130,7 +147,6 @@ class MazeSolver():
                 
             neighbors_display = ', '.join(neighbors_str) if neighbors_str else 'none' # joins all non neighbors into string or none if all 4 empty
             print(f"Tile {tile.location} -> [{neighbors_display}]") # print tile own location followed by neighbors
-
 
     # ------------------ movement helper functions ------------------
     def stop(self):
@@ -234,7 +250,6 @@ class MazeSolver():
 
 # ------------------ main ------------------
 def main():
-    print("starting main")
     solver = MazeSolver()
     solver.start()
     pass
