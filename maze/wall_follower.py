@@ -130,10 +130,39 @@ class MazeSolver():
 
         # each start of this iteration assumes the robot is already hugging a right wall
         while(1):
+            # if facing a wall, turn left
+            if (self.is_facing_wall()):
+                self.turn_left_90_slow()
+                self.wait(10)
+                continue
+
+            # if there is no wall, go forward
             self.straight()
+            self.wait(10)
 
+            # now check if there is a wall to the right
+            self.turn_right_90_slow()
+            self.wait(10)
+            # if there is, then turn back to original orientation, then continue
+            if (self.is_facing_wall()):
+                self.turn_left_90_slow()
+                self.wait(10)
+                continue
 
-            
+            # if there is no wall, then move forward
+            self.straight()
+            self.wait(10)
+            # now check if there is a wall to your right
+            self.turn_right_90_slow()
+            self.wait(10)
+            # if there is a wall there, then turn left, and continue
+            if (self.is_facing_wall()):
+                self.turn_left_90_slow()
+                self.wait(10)
+                continue
+            # since there is no wall, go forward and repeat
+            self.straight()
+            self.wait(10)
 
 # ------------------ main ------------------
 def main():
