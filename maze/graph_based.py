@@ -37,6 +37,10 @@ class Node():
         # [0] represents north, [1] -> east, [2] -> south, [3] -> west
         self.neighbors = [None, None, None, None]
 
+        # used for dijkstra's
+        self.distance = 999999
+        self.previous = None
+
 class MazeSolver():
     def __init__(self):
         self.position = (0, 0)
@@ -97,18 +101,35 @@ class MazeSolver():
         # add tile to seen
         self.seen_tiles.append(new_tile)
 
+    # dijkstra's algorithm
+    # only used to pathfind between already seen nodes
+    def get_path_to_seen_tile(self, destination_tile):
+        unseen_tiles = []
+        # reset nodes
+        for tile in self.seen_tiles:
+            tile.distance = 999999 # just needs a high number here
+            tile.previous = None
+            unseen_tiles.append(tile)
+
+        self.get_tile_at_location_if_seen(self.position).distance = 0
+
+        while len(unseen_tiles > 0):
+            # find the vertex in unseen_tiles that has the minimum distance
+            pass
+
+
     def print_graph(self):
-        #find method to print graph in some readable format
-        #for every tile print location and neighbors location if they exist
-        for tile in self.seen_tiles: #loop over every tile in seen tiles
+        # find method to print graph in some readable format
+        # for every tile print location and neighbors location if they exist
+        for tile in self.seen_tiles: # loop over every tile in seen tiles
             directions = ['N', 'S', 'E', 'W']
             neighbors_str = []
-            for i, neighbor in enumerate(tile.neighbors): #for every tile loop over its neighbor list
+            for i, neighbor in enumerate(tile.neighbors): # for every tile loop over its neighbor list
                 if neighbor is not None:
-                    neighbors_str.append(f"{directions[i]}:{neighbor.location}") #if not one should be in format like N:(0,1)
+                    neighbors_str.append(f"{directions[i]}:{neighbor.location}") # if not one should be in format like N:(0,1)
                 
-            neighbors_display = ', '.join(neighbors_str) if neighbors_str else 'none' #joins all non neighbors into string or none if all 4 empty
-            print(f"Tile {tile.location} -> [{neighbors_display}]") #print tile own location followed by neighbors
+            neighbors_display = ', '.join(neighbors_str) if neighbors_str else 'none' # joins all non neighbors into string or none if all 4 empty
+            print(f"Tile {tile.location} -> [{neighbors_display}]") # print tile own location followed by neighbors
 
 
     # ------------------ movement helper functions ------------------
@@ -184,6 +205,7 @@ class MazeSolver():
         # if the max difference in either is under tolerance, then it is a red pixel
         return is_illuminated or is_shadowed
 
+    # ------------------ start (main function) ------------------
     def start(self):
         # add the first tile to seen
         starting_tile = Node()
