@@ -24,7 +24,6 @@ rightMotor = robot.getDevice('right wheel motor')
 leftMotor.setPosition(float('inf'))
 rightMotor.setPosition(float('inf'))
 
-print("cam enabled")
 camera = robot.getDevice('camera')
 camera.enable(TIME_STEP)
 
@@ -103,6 +102,7 @@ class MazeSolver():
 
     # dijkstra's algorithm
     # only used to pathfind between already seen nodes
+    # unused
     def get_path_to_seen_tile(self, destination_tile):
         unseen_tiles = []
         # reset nodes
@@ -111,12 +111,13 @@ class MazeSolver():
             tile.previous = None
             unseen_tiles.append(tile)
 
-        self.get_tile_at_location_if_seen(self.position).distance = 0
+        current_tile = self.get_tile_at_location_if_seen(self.position)
+        current_tile.distance = 0
 
         while len(unseen_tiles) > 0:
             # find the vertex, u, in unseen_tiles that has the minimum distance
             u = unseen_tiles[0]
-            for tile in self.seen_tiles:
+            for tile in unseen_tiles:
                 if (tile.distance < u.distance):
                     u = tile
 
@@ -131,22 +132,33 @@ class MazeSolver():
                     neighbor.distance = alt
                     neighbor.previous = u
 
-        # traverse backwards from destination, following previous tile, until getting to current
-        destination_tile.
+        # create a stack to store transitions
+        movement_stack = []
+
+        tile_iter = destination_tile
+        while (tile_iter != current_tile):
+            # find the index of the tile_iter's previous tile in neighbors
+            tile_index = tile_iter.neighbors.index(tile_iter.previous)
+            # index + 2 % 4 gives the path from the previous neighbor to itself
+            tile_transition = (tile_index + 2) % 4
+            movement_stack.insert(0, tile_transition)
+
+        return movement_stack
 
 
+    # method to print graph in some readable format
+    # for every tile print location and neighbors location if they exist
     def print_graph(self):
-        # find method to print graph in some readable format
-        # for every tile print location and neighbors location if they exist
         for tile in self.seen_tiles: # loop over every tile in seen tiles
-            directions = ['N', 'S', 'E', 'W']
+            directions = ['N', 'E', 'S', 'W']
             neighbors_str = []
             for i, neighbor in enumerate(tile.neighbors): # for every tile loop over its neighbor list
                 if neighbor is not None:
-                    neighbors_str.append(f"{directions[i]}:{neighbor.location}") # if not one should be in format like N:(0,1)
+                    neighbors_str.append(f"{directions[i]}:{neighbor.location}") # if not none should be in format like N:(0,1)
                 
             neighbors_display = ', '.join(neighbors_str) if neighbors_str else 'none' # joins all non neighbors into string or none if all 4 empty
             print(f"Tile {tile.location} -> [{neighbors_display}]") # print tile own location followed by neighbors
+
 
     # ------------------ movement helper functions ------------------
     def stop(self):
@@ -234,18 +246,31 @@ class MazeSolver():
         
         # do mapping first
         # this should actually just map until all seen tiles are traversed
+
         # testing
         for _ in range(4):
             self.process_tile_in_front()
             self.turn_right_90_slow()
+            self.wait(10)
+
         self.straight()
+        self.wait(10)
+
         for _ in range(4):
             self.process_tile_in_front()
             self.turn_right_90_slow()
+            self.wait(10)
+
         self.straight()
+        self.wait(10)
+
         for _ in range(4):
             self.process_tile_in_front()
             self.turn_right_90_slow()
+            self.wait(10)
+
+        self.print_graph()
+        print(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen((0,0))))
             
 
 # ------------------ main ------------------
