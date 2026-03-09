@@ -1,5 +1,5 @@
 from controller import Robot, DistanceSensor, Motor, Camera # pyright: ignore
-from enum import Enum
+from enum import IntEnum
 
 # robot constants
 TIME_STEP = 64
@@ -28,7 +28,7 @@ camera = robot.getDevice('camera')
 camera.enable(TIME_STEP)
 
 # ------------------ data structures ------------------
-class Direction(Enum):
+class Direction(IntEnum):
     NORTH = 0
     EAST = 1
     SOUTH = 2
@@ -106,11 +106,15 @@ class MazeSolver():
 
     # recursive backtracking approach
     # only used to pathfind between already seen nodes
-    # unused
     def get_path_to_seen_tile(self, destination_tile):
-        
-        return []
+        # get all possible paths
+        paths = self.recursive_get_path_from_tile(self.position, set(), [], destination_tile)
 
+        # when this is working, it will return the shortest path of these
+        # for now, return all for testing
+        return paths
+
+        
     def recursive_get_path_from_tile(self, current_tile, traveled_tiles, path, goal):
         # base case, current tile is the goal
         if (current_tile is goal):
@@ -139,11 +143,12 @@ class MazeSolver():
             # add direction to path
             copied_path.append(i) # don't forget that north == 0, east == 1... 
 
-
             paths = self.recursive_get_path_from_tile(neighbor, copied_traveled_tiles, copied_path, goal)
             
             for returned_path in paths:
                 output_paths.append(returned_path)
+
+        return output_paths
 
         pass
 
@@ -249,6 +254,32 @@ class MazeSolver():
         # if the max difference in either is under tolerance, then it is a red pixel
         return is_illuminated or is_shadowed
 
+    # testing function for mapping out the maze manually
+    def follow_path_testing(self, path):
+        for dir in path:
+            curr_dir = self.direction
+            if (curr_dir != dir):
+                if (curr_dir == 0 and dir == 3):
+                    self.turn_left_90_slow()
+                elif (curr_dir == 3 and dir == 0):
+                    self.turn_right_90_slow()
+                elif (curr_dir < dir):
+                    while (curr_dir != dir):
+                        self.turn_right_90_slow()
+                        curr_dir = self.direction
+                elif (curr_dir > dir):
+                    while (curr_dir != dir):
+                        self.turn_left_90_slow()
+                        curr_dir = self.direction
+
+            self.straight()
+
+            # testing, do a spin
+            for _ in range(4):
+                self.process_tile_in_front()
+                self.turn_right_90_slow()
+                self.wait(10)
+
     # ------------------ start (main function) ------------------
     def start(self):
         leftMotor.setVelocity(0)
@@ -263,30 +294,35 @@ class MazeSolver():
         # do mapping first
         # this should actually just map until all seen tiles are traversed
 
-        # testing
+        # testing, do a spin
         for _ in range(4):
             self.process_tile_in_front()
             self.turn_right_90_slow()
             self.wait(10)
 
-        self.straight()
-        self.wait(10)
+        path = [Direction.EAST,
+                Direction.EAST,
+                Direction.NORTH,
+                Direction.WEST,
+                Direction.WEST,
+                Direction.NORTH,
+                Direction.SOUTH,
+                Direction.EAST,
+                Direction.NORTH,
+                Direction.EAST]
 
-        for _ in range(4):
-            self.process_tile_in_front()
-            self.turn_right_90_slow()
-            self.wait(10)
+        path2 = [Direction.WEST,
+                Direction.SOUTH,
+                Direction.SOUTH,
+                Direction.WEST]
 
-        self.straight()
-        self.wait(10)
-
-        for _ in range(4):
-            self.process_tile_in_front()
-            self.turn_right_90_slow()
-            self.wait(10)
+        self.follow_path_testing(path)
+        self.follow_path_testing(path2)
 
         self.print_graph()
+        print("before printing")
         print(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen((0,0))))
+        print("after printing")
             
 
 # ------------------ main ------------------
