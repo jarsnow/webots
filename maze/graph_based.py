@@ -28,6 +28,11 @@ camera = robot.getDevice('camera')
 camera.enable(TIME_STEP)
 
 # ------------------ data structures ------------------
+class Direction(Enum):
+    NORTH = 0
+    EAST = 1
+    SOUTH = 2
+    WEST = 3
 
 class Node():
     def __init__(self):
@@ -71,7 +76,6 @@ class MazeSolver():
     # assumes you are adding a tile that the robot can travel to from its current position
     # makes a new tile, connects it to the tile that the robot is on, adds to seen and stack
     def process_tile_in_front(self):
-        print("processing tile")
 
         # first, check if the thing that it is looking at is not a wall, if so, do nothing
         if (self.is_facing_wall()):
@@ -100,51 +104,48 @@ class MazeSolver():
         # add tile to seen
         self.seen_tiles.append(new_tile)
 
-    # dijkstra's algorithm
+    # recursive backtracking approach
     # only used to pathfind between already seen nodes
     # unused
     def get_path_to_seen_tile(self, destination_tile):
-        unseen_tiles = []
-        # reset nodes
-        for tile in self.seen_tiles:
-            tile.distance = 999999 # just needs a high number here
-            tile.previous = None
-            unseen_tiles.append(tile)
+        
+        return []
 
-        current_tile = self.get_tile_at_location_if_seen(self.position)
-        current_tile.distance = 0
+    def recursive_get_path_from_tile(self, current_tile, traveled_tiles, path, goal):
+        # base case, current tile is the goal
+        if (current_tile is goal):
+            return path
 
-        while len(unseen_tiles) > 0:
-            # find the vertex, u, in unseen_tiles that has the minimum distance
-            u = unseen_tiles[0]
-            for tile in unseen_tiles:
-                if (tile.distance < u.distance):
-                    u = tile
+        # add current tile to traveled
+        traveled_tiles.add(current_tile)
 
-            unseen_tiles.remove(u)
+        output_paths = []
+        # make sure to add a copy of traveled_tiles for each child
+        for i, neighbor in enumerate(current_tile.neighbors):
+            # skip unseen tiles
+            if (neighbor is None):
+                continue
+            # skip already searched tiles
+            if (neighbor in traveled_tiles):
+                continue
 
-            for neighbor in u.neighbors:
-                if neighbor is None:
-                    continue
+            # use a shallow copy to make sure that each function call
+            # has its own list of previously traveled tiles
+            copied_traveled_tiles = traveled_tiles.copy()
 
-                alt = u.distance + 1 # 1 is the distance between u and any of its neighbors
-                if (alt < neighbor.distance):
-                    neighbor.distance = alt
-                    neighbor.previous = u
+            # also used a copied path list because each iteration follows its own path
+            copied_path = path.copy()
+            
+            # add direction to path
+            copied_path.append(i) # don't forget that north == 0, east == 1... 
 
-        # create a stack to store transitions
-        movement_stack = []
 
-        tile_iter = destination_tile
-        while (tile_iter != current_tile):
-            # find the index of the tile_iter's previous tile in neighbors
-            tile_index = tile_iter.neighbors.index(tile_iter.previous)
-            # index + 2 % 4 gives the path from the previous neighbor to itself
-            tile_transition = (tile_index + 2) % 4
-            movement_stack.insert(0, tile_transition)
+            paths = self.recursive_get_path_from_tile(neighbor, copied_traveled_tiles, copied_path, goal)
+            
+            for returned_path in paths:
+                output_paths.append(returned_path)
 
-        return movement_stack
-
+        pass
 
     # method to print graph in some readable format
     # for every tile print location and neighbors location if they exist
@@ -214,7 +215,7 @@ class MazeSolver():
                  camera.imageGetGreen(img, CAM_WIDTH, MID_X, TOP_Y),
                  camera.imageGetBlue(img, CAM_WIDTH, MID_X, TOP_Y)]
 
-        return self.is_pixel_gray(pixel_rgb)
+        return self.is_pixel_gray(pixel_rgb) or self.is_pixel_red(pixel_rgb)
 
     # maybe split into illuminated / non illuminated to keep track of direction?
     # turning is already pretty good at keeping direction, so this may be unneccessary
@@ -227,6 +228,21 @@ class MazeSolver():
         # calculate difference in each r,g,b pixel
         illuminated_difference = [abs(a - b) for a, b in zip(pixel_rgb, ILLUMINATED_GRAY)]
         shadowed_difference = [abs(a - b) for a, b in zip(pixel_rgb, SHADOWED_GRAY)]
+        is_illuminated = (max(illuminated_difference) <= TOLERANCE)
+        is_shadowed = (max(shadowed_difference) <= TOLERANCE)
+
+        # if the max difference in either is under tolerance, then it is a red pixel
+        return is_illuminated or is_shadowed
+
+    def is_pixel_red(self, pixel_rgb):
+        TOLERANCE = 10
+        # taken directly from imaging
+        ILLUMINATED_RED = [206, 26, 29]
+        SHADOWED_RED = [71, 11, 13]
+
+        # calculate difference in each r,g,b pixel
+        illuminated_difference = [abs(a - b) for a, b in zip(pixel_rgb, ILLUMINATED_RED)]
+        shadowed_difference = [abs(a - b) for a, b in zip(pixel_rgb, SHADOWED_RED)]
         is_illuminated = (max(illuminated_difference) <= TOLERANCE)
         is_shadowed = (max(shadowed_difference) <= TOLERANCE)
 
