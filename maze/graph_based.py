@@ -433,6 +433,47 @@ class MazeSolver():
         self.turn_towards_direction(self.goal_direction)
         self.straight()
 
+    def half_straight(self):
+        leftMotor.setVelocity(MAX_SPEED)
+        rightMotor.setVelocity(MAX_SPEED)
+        robot.step(965)
+        
+    def right_45(self):
+        leftMotor.setVelocity(0.2524 * 2 * MAX_SPEED)
+        rightMotor.setVelocity(-0.2524 * 2 * MAX_SPEED)
+        robot.step(324)
+        self.stop()
+        self.wait(1)
+        
+    def left_45(self):
+        leftMotor.setVelocity(-0.2524 * 2 * MAX_SPEED)
+        rightMotor.setVelocity(0.2524 * 2 * MAX_SPEED)
+        robot.step(324)
+        self.stop()
+        self.wait(1)
+        
+    def solve_right_turn(self):
+        self.half_straight()
+        self.stop()
+        self.right_45()
+        self.stop()
+        leftMotor.setVelocity(MAX_SPEED)
+        rightMotor.setVelocity(MAX_SPEED)
+        robot.step(1390)
+        self.stop()
+        self.right_45()
+      
+    def solve_left_turn(self):
+        self.half_straight()
+        self.stop()
+        self.left_45()
+        self.stop()
+        leftMotor.setVelocity(MAX_SPEED)
+        rightMotor.setVelocity(MAX_SPEED)
+        robot.step(1390)
+        self.stop()
+        self.left_45()
+        
 
 # ------------------ main ------------------
 def main():
