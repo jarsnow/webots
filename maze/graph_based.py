@@ -29,6 +29,11 @@ camera.enable(TIME_STEP)
 
 
 # ------------------ definitions ------------------
+class Distance(Enum):
+    HALF = 0
+    FULL = 1
+    DIAGONAL = 2
+
 class Direction(IntEnum):
     NORTH = 0
     EAST = 1
@@ -61,6 +66,9 @@ class MazeSolver():
         # represents facing up, right, down, left (0, 1, 2, 3 respectively)
         # always update with direction = direction % 4
         self.direction = 0
+
+        # used for solving
+        self.eight_direction = 0
 
 
     # ------------------ maze functions ------------------
@@ -253,16 +261,59 @@ class MazeSolver():
                     curr_dir = self.direction
 
 
+    # turn towards a direction when solving
+    def turn_towards_eight_directions(self, target_dir):
+        working_dir = self.eight_direction
+        # really dumb solution but just increment / decrement the value until it reaches dir
+
+        right_turns_needed = 0
+        # increment first, check for right turn
+        for i in range(8):
+            # let i represent the number of 45deg rotations currently turned
+            if (working_dir == target_dir):
+                right_turns_needed = i
+            working_dir = (working_dir + 0.5) % 4
+
+        # reset, then check for left turns
+        working_dir = self.eight_direction
+        left_turns_needed = 0
+        # increment first, check for right turn
+        for i in range(8):
+            # let i represent the number of 45deg rotations currently turned
+            if (working_dir == target_dir):
+                left_turns_needed = i
+            working_dir = (working_dir - 0.5) % 4
+
+        # turn right if the number of right turns needed is equal or optimal
+        if (right_turns_needed <= left_turns_needed):
+            for _ in range(right_turns_needed):
+                self.right_45()
+            return
+
+        # turn left
+        for _ in range(left_turns_needed):
+            self.left_45()
+
+
+    def follow_path_eight_directions(self, fast_path):
+        for distance, direction in fast_path:
+            self.turn_towards_eight_directions(direction)
+            
+            match (distance):
+                case Distance.HALF:
+                    self.half_straight()
+                case Distance.DIAGONAL:
+                    self.diagonal_straight()
+                case Distance.FULL:
+                    self.straight()
+
+
     def turn_path_into_fast_directions(self, path):
         # send directions as distance and direction now, instead of just direction
-        HALF = 0.5
-        DIAG = (0.5) ** (0.5) # diagonal distance between center-edge points on square
-        FULL = 1
-
         out = []
 
         # always add first direction as a half movement, same with last
-        out.append((HALF, path[0]))
+        out.append((Distance.HALF, path[0]))
         
         for i in range(len(path) - 1):
             l_dir = path[i]
@@ -270,21 +321,21 @@ class MazeSolver():
 
             # easy case, l and r are the same, so go straight one tile in that direction
             if (l_dir == r_dir):
-                out.append((FULL, l_dir))
+                out.append((Distance.FULL, l_dir))
                 continue
             
             # edge case, if the directions are 0,3 or 3,0, then just adjust direction to 3.5
             if (sorted([l_dir, r_dir]) == [0, 3]):
-                out.append((DIAG, 3.5))
+                out.append((Distance.DIAGONAL, 3.5))
                 continue
 
             # usual case, l_dir != r_dir, move in the direction that they both point in, find by taking avg
             # ex: North = 0, East = 1, NE = 0.5
             avg = (l_dir + r_dir) / 2
-            out.append((DIAG, avg))
+            out.append((Distance.DIAGONAL, avg))
         
         # now add the last movement to get back onto the center of the tile
-        out.append((HALF, path[len(path) - 1]))
+        out.append((Distance.HALF, path[len(path) - 1]))
 
         return out
 
@@ -456,34 +507,51 @@ class MazeSolver():
         # go back to beginning
         self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen((0,0))))
 
+        # update eight_direction before starting to solve
+        self.eight_direction = self.direction
+
         # here is where we can indicate that we are starting to solve
 
         # go to goal
         path = self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location))
+        fast_directions = self.turn_path_into_fast_directions(path)
+        self.follow_path_eight_directions(fast_directions)
+
 
         #self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location)))
         #self.turn_towards_direction(self.goal_direction)
         #self.straight()
+
+    def diagonal_straight(self):
+        leftMotor.setVelocity(MAX_SPEED)
+        rightMotor.setVelocity(MAX_SPEED)
+        robot.step(1390)
+
 
     def half_straight(self):
         leftMotor.setVelocity(MAX_SPEED)
         rightMotor.setVelocity(MAX_SPEED)
         robot.step(965)
         
+
     def right_45(self):
+        self.eight_direction = (self.eight_direction + 0.5) % 4
         leftMotor.setVelocity(0.2524 * 2 * MAX_SPEED)
         rightMotor.setVelocity(-0.2524 * 2 * MAX_SPEED)
         robot.step(324)
         self.stop()
         self.wait(1)
         
+
     def left_45(self):
+        self.eight_direction = (self.eight_direction - 0.5) % 4
         leftMotor.setVelocity(-0.2524 * 2 * MAX_SPEED)
         rightMotor.setVelocity(0.2524 * 2 * MAX_SPEED)
         robot.step(324)
         self.stop()
         self.wait(1)
         
+
     def solve_right_turn(self):
         self.half_straight()
         self.stop()
@@ -495,6 +563,7 @@ class MazeSolver():
         self.stop()
         self.right_45()
       
+
     def solve_left_turn(self):
         self.half_straight()
         self.stop()
