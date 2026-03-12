@@ -514,6 +514,10 @@ class MazeSolver():
 
         # go to goal
         path = self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location))
+        
+        # add direction to go into the goal
+        path.append(self.goal_direction)
+
         fast_directions = self.turn_path_into_fast_directions(path)
         self.follow_path_eight_directions(fast_directions)
 
