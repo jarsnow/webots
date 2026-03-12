@@ -48,10 +48,6 @@ class Node():
         # [0] represents north, [1] -> east, [2] -> south, [3] -> west
         self.neighbors = [None, None, None, None]
 
-        # used for dijkstra's
-        self.distance = 999999
-        self.previous = None
-
 
 class MazeSolver():
     def __init__(self):
@@ -236,6 +232,63 @@ class MazeSolver():
         return output_paths
 
 
+    def turn_towards_direction(self, dir):
+        curr_dir = self.direction
+        if (curr_dir != dir):
+            if (curr_dir == 0 and dir == 3):
+                self.turn_left_90_slow()
+                self.wait(5)
+            elif (curr_dir == 3 and dir == 0):
+                self.turn_right_90_slow()
+                self.wait(5)
+            elif (curr_dir < dir):
+                while (curr_dir != dir):
+                    self.turn_right_90_slow()
+                    self.wait(5)
+                    curr_dir = self.direction
+            elif (curr_dir > dir):
+                while (curr_dir != dir):
+                    self.turn_left_90_slow()
+                    self.wait(5)
+                    curr_dir = self.direction
+
+
+    def turn_path_into_fast_directions(self, path):
+        # send directions as distance and direction now, instead of just direction
+        HALF = 0.5
+        DIAG = (0.5) ** (0.5) # diagonal distance between center-edge points on square
+        FULL = 1
+
+        out = []
+
+        # always add first direction as a half movement, same with last
+        out.append((HALF, path[0]))
+        
+        for i in range(len(path) - 1):
+            l_dir = path[i]
+            r_dir = path[i + 1]
+
+            # easy case, l and r are the same, so go straight one tile in that direction
+            if (l_dir == r_dir):
+                out.append((FULL, l_dir))
+                continue
+            
+            # edge case, if the directions are 0,3 or 3,0, then just adjust direction to 3.5
+            if (sorted([l_dir, r_dir]) == [0, 3]):
+                out.append((DIAG, 3.5))
+                continue
+
+            # usual case, l_dir != r_dir, move in the direction that they both point in, find by taking avg
+            # ex: North = 0, East = 1, NE = 0.5
+            avg = (l_dir + r_dir) / 2
+            out.append((DIAG, avg))
+        
+        # now add the last movement to get back onto the center of the tile
+        out.append((HALF, path[len(path) - 1]))
+
+        return out
+
+
     # method to print graph in some readable format
     # for every tile print location and neighbors location if they exist
     def print_graph(self):
@@ -391,27 +444,6 @@ class MazeSolver():
             self.wait(5)
 
 
-    def turn_towards_direction(self, dir):
-        curr_dir = self.direction
-        if (curr_dir != dir):
-            if (curr_dir == 0 and dir == 3):
-                self.turn_left_90_slow()
-                self.wait(5)
-            elif (curr_dir == 3 and dir == 0):
-                self.turn_right_90_slow()
-                self.wait(5)
-            elif (curr_dir < dir):
-                while (curr_dir != dir):
-                    self.turn_right_90_slow()
-                    self.wait(5)
-                    curr_dir = self.direction
-            elif (curr_dir > dir):
-                while (curr_dir != dir):
-                    self.turn_left_90_slow()
-                    self.wait(5)
-                    curr_dir = self.direction
-
-
     # ------------------ start (main function) ------------------
     def start(self):
         leftMotor.setVelocity(0)
@@ -424,14 +456,14 @@ class MazeSolver():
         # go back to beginning
         self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen((0,0))))
 
-        self.print_graph()
-
         # here is where we can indicate that we are starting to solve
 
         # go to goal
-        self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location)))
-        self.turn_towards_direction(self.goal_direction)
-        self.straight()
+        path = self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location))
+
+        #self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location)))
+        #self.turn_towards_direction(self.goal_direction)
+        #self.straight()
 
     def half_straight(self):
         leftMotor.setVelocity(MAX_SPEED)
