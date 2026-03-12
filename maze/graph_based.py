@@ -70,6 +70,9 @@ class MazeSolver():
         # used for solving
         self.eight_direction = 0
 
+        # unturn these
+        self.total_right_90_turns = 0
+
 
     # ------------------ maze functions ------------------
     def map_maze(self):
@@ -101,7 +104,11 @@ class MazeSolver():
 
                 # no need to turn right on the last search
                 if (i != 3):
-                    self.turn_right_90_slow()
+                    # do this to reduce some error from turning
+                    if (sum(self.position) % 2):
+                        self.turn_right_90_slow()
+                    else:
+                        self.turn_left_90_slow()
                     self.wait(5)
 
 
@@ -359,6 +366,21 @@ class MazeSolver():
         leftMotor.setVelocity(0)
         rightMotor.setVelocity(0)
 
+    # undo turns done by mapping
+    def undo_90_turns(self):
+        print(self.total_right_90_turns)
+        if (self.total_right_90_turns == 0):
+            return
+
+        if (self.total_right_90_turns < 0):
+            for _ in range(self.total_right_90_turns):
+                self.turn_right_90_slow()
+            return
+
+        for _ in range(self.total_right_90_turns):
+            self.turn_left_90_slow()
+        return
+
 
     # will turn almost a perfect 90 degree
     # for solving, turn a little faster
@@ -369,6 +391,7 @@ class MazeSolver():
         self.wait(22)
         self.stop()
         self.direction = (self.direction - 1) % 4 # turn, update direction
+        self.total_right_90_turns -= 1
         
 
     def turn_right_90_slow(self):
@@ -378,6 +401,7 @@ class MazeSolver():
         self.wait(22)
         self.stop()
         self.direction = (self.direction + 1) % 4 # turn, update direction
+        self.total_right_90_turns += 1
 
 
     # goes ever so slightly less than a tile
@@ -521,10 +545,6 @@ class MazeSolver():
         fast_directions = self.turn_path_into_fast_directions(path)
         self.follow_path_eight_directions(fast_directions)
 
-
-        #self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location)))
-        #self.turn_towards_direction(self.goal_direction)
-        #self.straight()
 
     def diagonal_straight(self):
         leftMotor.setVelocity(MAX_SPEED)
