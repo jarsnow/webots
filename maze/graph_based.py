@@ -73,6 +73,9 @@ class MazeSolver():
         # unturn these
         self.total_right_90_turns = 0
 
+        # for printing start
+        self.next_move_prints_start = False
+
 
     # ------------------ maze functions ------------------
     def map_maze(self):
@@ -531,10 +534,17 @@ class MazeSolver():
         # go back to beginning
         self.follow_path(self.get_path_to_seen_tile(self.get_tile_at_location_if_seen((0,0))))
 
-        # update eight_direction before starting to solve
-        self.eight_direction = self.direction
+        # turn around 180 deg with slow turns
+        self.turn_right_90_slow()
+        self.wait(10)
+        self.turn_right_90_slow()
+        self.wait(10)
+
+        self.next_move_prints_start = True
 
         # here is where we can indicate that we are starting to solve
+        # update eight_direction before starting to solve
+        self.eight_direction = self.direction
 
         # go to goal
         path = self.get_path_to_seen_tile(self.get_tile_at_location_if_seen(self.goal_location))
@@ -553,6 +563,9 @@ class MazeSolver():
 
 
     def half_straight(self):
+        if (self.next_move_prints_start):
+            print("START")
+            self.next_move_prints_start = False
         leftMotor.setVelocity(MAX_SPEED)
         rightMotor.setVelocity(MAX_SPEED)
         robot.step(965)
