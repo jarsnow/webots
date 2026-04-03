@@ -1,7 +1,8 @@
-from calendar import c
 from controller import Robot, Camera, Lidar, Supervisor
 import numpy as np
 import gymnasium as gym
+
+from stable_baselines3 import PPO
 
 from gymnasium.utils.env_checker import check_env
 
@@ -66,7 +67,7 @@ class SoccerEnv(gym.Env):
         self.action_space = gym.spaces.Box(
             shape=(4,), # 4 because 4 wheels
             low=0,
-            high=10,
+            high=1,
             dtype=np.float64
         )
 
@@ -97,9 +98,6 @@ class SoccerEnv(gym.Env):
             w.setPosition(float('inf'))
             w.setVelocity(0.0)
             self.wheels.append(w)
-
-        # wait one timestep for things to be initialized
-        self.supervisor.step(TIME_STEP)
         
         # getFromDef is only to be called once, so put in setup function
         self.ball = self.supervisor.getFromDef(BALL_NAME)
@@ -111,6 +109,8 @@ class SoccerEnv(gym.Env):
         # record initial translation and rotation of the robot and ball
         
         self.initial_robot_translation = self.node.getField("translation").getSFVec3f()
+        # boost starting height up by slightly to avoid wheels clipping into ground
+        self.initial_robot_translation[2] += 0.01
         self.initial_robot_rotation = self.node.getField("rotation").getSFRotation()
 
         self.initial_ball_translation = self.ball.getField("translation").getSFVec3f()
@@ -149,8 +149,11 @@ class SoccerEnv(gym.Env):
                 
                 image_values[r][c] = rgb_vals
         
-        # get lidar values
-        lidar_values = np.array(self.lidar.getRangeImage(), dtype=np.float16)
+        # get and cleanlidar values
+        # max for lidar is 10
+        raw_lidar = [min(x, 10) for x in self.lidar.getRangeImage()]
+        lidar_values = np.array(raw_lidar, dtype=np.float16)
+
 
         image_values = np.array(image_values, dtype=np.uint8)
         
@@ -206,26 +209,31 @@ class SoccerEnv(gym.Env):
         self.node = self.supervisor.getSelf()
         self.ball = self.supervisor.getFromDef(BALL_NAME)
 
+        # move to original position
+        self.node.getField("rotation").setSFRotation(self.initial_robot_rotation)
+        self.node.getField("translation").setSFVec3f(self.initial_robot_translation)
+
+        self.ball.getField("rotation").setSFRotation(self.initial_ball_rotation)
+        self.ball.getField("translation").setSFVec3f(self.initial_ball_translation)
+
+        self.supervisor.step(TIME_STEP)
+
         # resets inertia and movement of the robot and ball
         self.node.resetPhysics()
         self.ball.resetPhysics()
-
-        # move to original position
-        self.node.getField("translation").setSFVec3f(self.initial_robot_translation)
-        self.node.getField("rotation").setSFRotation(self.initial_robot_rotation)
-
-        self.ball.getField("translation").setSFVec3f(self.initial_ball_translation)
-        self.ball.getField("rotation").setSFRotation(self.initial_ball_rotation)
-
+        print("physics reset")
 
     def step(self, action):
-        # for now, take a random action sampled from action space
-        sample = self.action_space.sample()
+
+        # un-normalize from [0,1] to [0,10]
+        unnormalized_action = action * 10
 
         self.current_step_count += 1
 
         # change wheel speeds based on sampled action
-        self.change_wheel_speeds(sample)
+        self.change_wheel_speeds(unnormalized_action)
+
+        self.supervisor.step(TIME_STEP)
 
         observation = self.get_observation()
 
@@ -234,20 +242,19 @@ class SoccerEnv(gym.Env):
         terminated = (self.where_is_ball() == Location.ENEMY_GOAL or self.where_is_ball() == Location.OWN_GOAL)
 
         # max episode length == 10000
-        truncated = (self.current_step_count > 10000)
+        truncated = (self.current_step_count > 1000)
 
         info = self.get_info()
 
         return observation, reward, terminated, truncated, info
 
 
-    def test(self):
-        print(self.get_observation())
-
 
 def main():
     new_env = SoccerEnv()
-    check_env(new_env)
-    #new_env.test()
+    new_env.reset()
+
+    model = PPO("MultiInputPolicy", new_env, verbose=1, seed=2, n_steps=1000)
+    model.learn(total_timesteps=50_000, log_interval=1)
 
 main()
