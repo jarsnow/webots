@@ -80,6 +80,47 @@ def is_white(r, g, b):
         return True
     return False
 
+def check_pixel_color(pixel_rgb, color):
+    TOLERANCE = 25 # tune to whatever is necessary, 10 seems to work fine
+    # taken directly from imaging
+    ILLUMINATED_GRAY = [207, 208, 212]
+    SHADOWED_GRAY = [71, 76, 96]
+
+    ILLUMINATED_MAGENTA = [191, 68, 215]
+    SHADOWED_MAGENTA = [136, 67, 163]
+
+    ILLUMINATED_CYAN = [151, 223, 228]
+    SHADOWED_CYAN = [105, 162, 172]
+
+    ILLUMINATED_YELLOW = [236, 240, 89]
+    SHADOWED_YELLOW = [105, 162, 172]
+
+    illuminated_color = []
+    shadowed_color = []
+
+    match (color):
+        case ("gray"):
+            illuminated_color = ILLUMINATED_GRAY
+            shadowed_color = SHADOWED_GRAY
+        case ("magenta"):
+            illuminated_color = ILLUMINATED_MAGENTA
+            shadowed_color = SHADOWED_MAGENTA
+        case ("cyan"):
+            illuminated_color = ILLUMINATED_CYAN
+            shadowed_color = SHADOWED_CYAN
+        case ("yellow"):
+            illuminated_color = ILLUMINATED_YELLOW
+            shadowed_color = SHADOWED_YELLOW
+
+    # calculate difference in each r,g,b pixel
+    illuminated_difference = [abs(a - b) for a, b in zip(pixel_rgb, illuminated_color)]
+    shadowed_difference = [abs(a - b) for a, b in zip(pixel_rgb, shadowed_color)]
+    is_illuminated = (max(illuminated_difference) <= TOLERANCE)
+    is_shadowed = (max(shadowed_difference) <= TOLERANCE)
+
+    # if the max difference in either is under tolerance, then it is a red pixel
+    return is_illuminated or is_shadowed
+
 
 def get_lidar_distances():
     return list(lidar.getRangeImage())
@@ -104,17 +145,30 @@ def towards_blue_goal():
     yellow_count = 0
     blue_x_sum = 0
     blue_count = 0
+    center_x = cam_width / 2
     for y in range(cam_height):
         for x in range(cam_width):
             r = Camera.imageGetRed(image, cam_width, x, y)
             g = Camera.imageGetGreen(image, cam_width, x, y)
             b = Camera.imageGetBlue(image, cam_width, x, y)
+            
+            """
+            pixel_rgb = [r, g, b]
+            if check_pixel_color(pixel_rgb, "yellow"):
+                yellow_x_sum += x
+                yellow_count += 1
+            if check_pixel_color(pixel_rgb, "cyan"):
+                blue_x_sum += x
+                blue_count += 1
+           """ 
+            
             if is_yellow(r, g, b):
                 yellow_x_sum += x
                 yellow_count += 1
             if is_blue(r, g, b):
                 blue_x_sum += x
                 blue_count += 1
+            
     
     if blue_count >= 1:
         #If ball in frame, go around ball
@@ -173,7 +227,6 @@ def towards_blue_goal():
         
          
 # ------------------MAIN----------------------------
-
 
 
 #---GOALIE SECTION------------------------    
@@ -287,13 +340,25 @@ while robot.step(TIME_STEP) != -1:
             r = Camera.imageGetRed(image, cam_width, x, y)
             g = Camera.imageGetGreen(image, cam_width, x, y)
             b = Camera.imageGetBlue(image, cam_width, x, y)
+            
+            """
+            pixel_rgb = [r, g, b]
+            if check_pixel_color(pixel_rgb, "yellow"):
+                yellow_x_sum += x
+                yellow_count += 1
+            if check_pixel_color(pixel_rgb, "cyan"):
+                blue_x_sum += x
+                blue_count += 1
+            """
+            
             if is_yellow(r, g, b):
                 yellow_x_sum += x
                 yellow_count += 1
             if is_blue(r, g, b):
                 blue_x_sum += x
                 blue_count += 1
-    
+            
+            
 #--------------------------------------------------------------------
     #1: If you are at a wall, back up and turn
     #2: If ball and blue in same frame, go towards own goal
@@ -302,7 +367,7 @@ while robot.step(TIME_STEP) != -1:
 #--------------------------------------------------------------------
 
     #If you are at a wall, check sides and go towards side with most space
-    if is_white(r_center, g_center, b_center) and (front_dist <= 0.3):
+    if is_white(r_center, g_center, b_center) and (front_dist <= 0.2):
         leftSpeed = -MAX_SPEED
         rightSpeed = -MAX_SPEED
         set_speed(leftSpeed, rightSpeed)
@@ -312,7 +377,6 @@ while robot.step(TIME_STEP) != -1:
         right_dist = distances[90]
         back_dist = distances[180]
         left_dist = distances[270]
-        
         if left_dist > right_dist:
             #Turn left
             leftSpeed  = 0.5 * MAX_SPEED
@@ -324,8 +388,8 @@ while robot.step(TIME_STEP) != -1:
         set_speed(leftSpeed, rightSpeed)
         wait(2) #Turn for 2 ticks
         
-    
-    elif (yellow_count >= 900) and (blue_count > 100):
+
+    elif (yellow_count >= 900) and (blue_count >= 100):
         towards_blue_goal()
     
     
