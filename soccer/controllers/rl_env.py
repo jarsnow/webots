@@ -18,6 +18,7 @@ WHEEL_SPEED_MAX = 10
 
 SUPERVISOR_NAME = "SUPERVISOR"
 BALL_NAME = "BALL"
+DUMMY_NAME = "DUMMY"
 
 
 class Location(Enum):
@@ -37,9 +38,12 @@ class SoccerEnv(gym.Env):
         self.initial_robot_rotation = None
         self.initial_ball_translation = None
         self.initial_ball_rotation = None
+        self.initial_dummy_translation = None
+        self.initial_dummy_rotation = None
 
         self.ball = None
         self.node = None
+        self.dummy = None
 
         self.lidar = None
         self.camera = None
@@ -47,29 +51,16 @@ class SoccerEnv(gym.Env):
         self.setup_robot()
         
         # gym things
-        self.observation_space = gym.spaces.Dict({
-            "camera" : gym.spaces.Box(
-                shape=(CAMERA_HEIGHT, CAMERA_WIDTH, 3),
-                low=0,
-                high=255,
-                dtype=np.uint8
-            ),
-            "lidar" : gym.spaces.Box(
-                shape=(LIDAR_LENGTH,),
-                low=0,
-                high=10,
-                dtype=np.float16
-            )
-        })
-        
-        # only action space is the wheels
-        # maybe try 1 action for forward/backwards speed, and 1 action for turning ratio?
-        self.action_space = gym.spaces.Box(
-            shape=(4,), # 4 because 4 wheels
+        self.observation_space = gym.spaces.Box(
+            shape=(CAMERA_HEIGHT, CAMERA_WIDTH, 3),
             low=0,
-            high=1,
-            dtype=np.float64
+            high=255,
+            dtype=np.uint8
         )
+     
+        # only action space is the wheels
+        # 0 -> left, 1 -> forward, 2 -> right
+        self.action_space = gym.spaces.Discrete(3)
 
         self.current_step_count = 0
 
@@ -102,9 +93,7 @@ class SoccerEnv(gym.Env):
         # getFromDef is only to be called once, so put in setup function
         self.ball = self.supervisor.getFromDef(BALL_NAME)
         self.node = self.supervisor.getSelf()
-
-        if (self.ball is None):
-            print("failed to find ball")
+        self.dummy = self.supervisor.getFromDef(DUMMY_NAME)
 
         # record initial translation and rotation of the robot and ball
         
@@ -115,6 +104,9 @@ class SoccerEnv(gym.Env):
 
         self.initial_ball_translation = self.ball.getField("translation").getSFVec3f()
         self.initial_ball_rotation = self.ball.getField("rotation").getSFRotation()
+
+        self.initial_dummy_translation = [0.63, 0, 0.05]
+        self.initial_dummy_rotation = [0, 0, 1, 0]
 
 
     def reset(self, seed=None, options=None):
@@ -148,16 +140,10 @@ class SoccerEnv(gym.Env):
                         self.camera.imageGetBlue(image, CAMERA_WIDTH, c, r)]
                 
                 image_values[r][c] = rgb_vals
-        
-        # get and cleanlidar values
-        # max for lidar is 10
-        raw_lidar = [min(x, 10) for x in self.lidar.getRangeImage()]
-        lidar_values = np.array(raw_lidar, dtype=np.float16)
-
 
         image_values = np.array(image_values, dtype=np.uint8)
         
-        return {"camera" : image_values, "lidar" : lidar_values}
+        return image_values
 
     
     def get_info(self):
@@ -204,10 +190,12 @@ class SoccerEnv(gym.Env):
 
 
     def reset_physics(self):
+        self.current_step_count = 0
         self.change_wheel_speeds([0, 0, 0, 0])
 
         self.node = self.supervisor.getSelf()
         self.ball = self.supervisor.getFromDef(BALL_NAME)
+        self.dummy = self.supervisor.getFromDef(DUMMY_NAME)
 
         # move to original position
         self.node.getField("rotation").setSFRotation(self.initial_robot_rotation)
@@ -216,22 +204,28 @@ class SoccerEnv(gym.Env):
         self.ball.getField("rotation").setSFRotation(self.initial_ball_rotation)
         self.ball.getField("translation").setSFVec3f(self.initial_ball_translation)
 
+        self.dummy.getField("rotation").setSFRotation(self.initial_dummy_rotation)
+        self.dummy.getField("translation").setSFVec3f(self.initial_dummy_translation)
+
         self.supervisor.step(TIME_STEP)
 
         # resets inertia and movement of the robot and ball
         self.node.resetPhysics()
         self.ball.resetPhysics()
-        print("physics reset")
+
 
     def step(self, action):
-
-        # un-normalize from [0,1] to [0,10]
-        unnormalized_action = action * 10
 
         self.current_step_count += 1
 
         # change wheel speeds based on sampled action
-        self.change_wheel_speeds(unnormalized_action)
+        match(int(action)):
+            case(0):
+                self.change_wheel_speeds([0, 10, 0, 10])
+            case(1):
+                self.change_wheel_speeds([10, 10, 10, 10])
+            case(2):
+                self.change_wheel_speeds([10, 0, 10, 0])
 
         self.supervisor.step(TIME_STEP)
 
@@ -242,19 +236,26 @@ class SoccerEnv(gym.Env):
         terminated = (self.where_is_ball() == Location.ENEMY_GOAL or self.where_is_ball() == Location.OWN_GOAL)
 
         # max episode length == 10000
-        truncated = (self.current_step_count > 1000)
+        truncated = (self.current_step_count > 256)
 
         info = self.get_info()
 
         return observation, reward, terminated, truncated, info
 
 
+    def test(self):
+        for _ in range(10):
+            self.supervisor.step(TIME_STEP)
+
+        self.change_wheel_speeds([10, 0, 10, 0])
+        
+
 
 def main():
     new_env = SoccerEnv()
     new_env.reset()
 
-    model = PPO("MultiInputPolicy", new_env, verbose=1, seed=2, n_steps=1000)
-    model.learn(total_timesteps=50_000, log_interval=1)
+    model = PPO("CnnPolicy", new_env, verbose=1, seed=1, n_steps=1024)
+    model.learn(total_timesteps=640_000, log_interval=1)
 
 main()
