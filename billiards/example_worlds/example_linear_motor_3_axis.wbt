@@ -7,8 +7,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.0330047313117373 -0.9749204187834207 0.2200928548367695 5.982530933261546
-  position -20.634728437294573 -3.2780555259139197 10.461897784546654
+  orientation -0.20659450026053378 -0.1819712738611937 0.9613559007731918 4.547552618648375
+  position 2.8944685924443903 19.095717112808615 8.022722699793912
 }
 TexturedBackground {
   texture "factory"
@@ -446,7 +446,7 @@ Ball {
   radius 0.375
 }
 Ball {
-  translation -2.35 0.55 0.47491
+  translation 1.43 0.98 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "ball(2)"
   color 1 0 1
@@ -464,7 +464,7 @@ Robot {
   children [
     SliderJoint {
       jointParameters JointParameters {
-        position 2
+        position 1
         maxStop 100
         staticFriction 100
       }
@@ -478,16 +478,17 @@ Robot {
               color [
                 0.823529 0.184314 1
               ]
+              visible FALSE
             }
           ]
         }
       ]
       endPoint Solid {
-        translation 0 0 2
+        translation 0 0 1
         children [
           SliderJoint {
             jointParameters JointParameters {
-              position 2
+              position 0.1
               axis -1 0 0
               maxStop 100
               staticFriction 100
@@ -502,16 +503,17 @@ Robot {
                     color [
                       0.823529 0.184314 1
                     ]
+                    visible FALSE
                   }
                 ]
               }
             ]
             endPoint Solid {
-              translation -3 0 0
+              translation -0.1 0 0
               children [
                 SliderJoint {
                   jointParameters JointParameters {
-                    position 2
+                    position 0.1
                     axis 0 1 0
                     maxStop 100
                     staticFriction 100
@@ -526,33 +528,62 @@ Robot {
                           color [
                             0.823529 0.184314 1
                           ]
+                          visible FALSE
                         }
                       ]
                     }
                   ]
                   endPoint Solid {
-                    translation 0 3 0
+                    translation 0 0.1 0
                     children [
+                      BallJoint {
+                        jointParameters BallJointParameters {
+                        }
+                        jointParameters2 JointParameters {
+                        }
+                        jointParameters3 JointParameters {
+                        }
+                        device [
+                          RotationalMotor {
+                          }
+                        ]
+                        device2 [
+                          RotationalMotor {
+                            minPosition -1.5707963267948966
+                            maxPosition 1.5707963267948966
+                          }
+                        ]
+                        device3 [
+                          RotationalMotor {
+                          }
+                        ]
+                        endPoint Solid {
+                          children [
+                            Shape {
+                            }
+                          ]
+                          boundingObject DEF CUP Group {
+                          }
+                          physics Physics {
+                            density 1
+                          }
+                        }
+                      }
                       Shape {
                         appearance Appearance {
                           material Material {
                           }
-                          texture ImageTexture {
-                            url [
-                              ""
-                            ]
-                          }
                         }
                         geometry Box {
-                          size 1 1 1
+                          size 0.1 0.1 0.1
                         }
                       }
                     ]
                     boundingObject Box {
-                      size 1 1 1
+                      size 0.1 0.1 0.1
                     }
                     physics Physics {
-                      density 1
+                      density 0.01
                     }
                   }
                 }
@@ -567,12 +598,12 @@ Robot {
                     }
                   }
                   geometry Box {
-                    size 1 1 1
+                    size 0.01 0.01 0.01
                   }
                 }
               ]
               boundingObject Box {
-                size 1 1 1
+                size 0.01 0.01 0.01
               }
               physics Physics {
                 density 1
@@ -592,7 +623,7 @@ Robot {
               }
             }
             geometry DEF SMALL_BOX Box {
-              size 1 1 1
+              size 0.01 0.01 0.01
             }
           }
         ]
