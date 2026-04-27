@@ -1,0 +1,692 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/balls/protos/Ball.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.5076376945805157 -0.5020432301492836 0.7001832375187601 4.353190780501323
+  position -3.7814834577725946 7.680756369125493 19.734576348947396
+}
+TexturedBackground {
+  texture "factory"
+  skybox FALSE
+}
+TexturedBackgroundLight {
+  texture "music_hall"
+  castShadows FALSE
+}
+Solid {
+  translation -2 6 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 8 1 0.2
+      }
+    }
+  ]
+  name "solid(1)"
+  boundingObject Box {
+    size 8 1 0.2
+  }
+}
+Solid {
+  translation -2.5 -2.5 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 7 2 0.2
+      }
+    }
+  ]
+  name "solid(2)"
+  boundingObject Box {
+    size 7 2 0.2
+  }
+}
+Solid {
+  translation -6.5 -2 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 1 0.2
+      }
+    }
+  ]
+  name "solid(4)"
+  boundingObject Box {
+    size 1 1 0.2
+  }
+}
+Solid {
+  translation 2 -2.5 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.5 0.5 0.4
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2 2 0.2
+      }
+    }
+  ]
+  name "solid(3)"
+  boundingObject Box {
+    size 2 2 0.2
+  }
+}
+Solid {
+  translation 2.5 6 -0.2
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 1 0.2
+      }
+    }
+  ]
+  name "solid(5)"
+  boundingObject Box {
+    size 1 1 0.2
+  }
+}
+Solid {
+  translation -6.5 6 -0.2
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 1 0.2
+      }
+    }
+  ]
+  name "solid(6)"
+  boundingObject Box {
+    size 1 1 0.2
+  }
+}
+Solid {
+  translation -6.5 -3 -0.2
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 1 0.2
+      }
+    }
+  ]
+  name "solid(7)"
+  boundingObject Box {
+    size 1 1 0.2
+  }
+}
+Solid {
+  translation -2.5 -3.55 1
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 7 0.1 2.2
+      }
+    }
+  ]
+  name "solid(8)"
+  boundingObject Box {
+    size 7 0.1 2.2
+  }
+}
+Solid {
+  translation -2 6.55 1
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 8 0.1 2.2
+      }
+    }
+  ]
+  name "solid(9)"
+  boundingObject Box {
+    size 8 0.1 2.2
+  }
+}
+Solid {
+  translation 2.5 6.55 1
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 0.1 2.2
+      }
+    }
+  ]
+  name "solid(12)"
+  boundingObject Box {
+    size 1 0.1 2.2
+  }
+}
+Solid {
+  translation -6.5 6.55 1
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 0.1 2.2
+      }
+    }
+  ]
+  name "solid(15)"
+  boundingObject Box {
+    size 1 0.1 2.2
+  }
+}
+Solid {
+  translation -6.5 -3.55 1
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 0.1 2.2
+      }
+    }
+  ]
+  name "solid(17)"
+  boundingObject Box {
+    size 1 0.1 2.2
+  }
+}
+Solid {
+  translation 3.05 6 1
+  rotation 0 0 1 1.5708
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 0.1 2.2
+      }
+    }
+  ]
+  name "solid(13)"
+  boundingObject Box {
+    size 1 0.1 2.2
+  }
+}
+Solid {
+  translation 2 -3.55 0.75
+  rotation 0 0 1 -3.1415853071795863
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.5 0.5 0.4
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2 0.1 1.7
+      }
+    }
+  ]
+  name "solid(19)"
+  boundingObject Box {
+    size 2 0.1 1.7
+  }
+}
+Solid {
+  translation 3.05 -2.5 0.75
+  rotation 0 0 -1 1.57079
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.5 0.5 0.4
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2 0.1 1.7
+      }
+    }
+  ]
+  name "solid(18)"
+  boundingObject Box {
+    size 1 0.1 1.7
+  }
+}
+Solid {
+  translation 2 -3.55 1.85
+  rotation 0 0 1 -3.1415853071795863
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2 0.1 0.5
+      }
+    }
+  ]
+  name "solid(20)"
+  boundingObject Box {
+    size 2 0.1 0.5
+  }
+}
+Solid {
+  translation 3.05 -2.5 1.85
+  rotation 0 0 -1 1.57079
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2 0.1 0.5
+      }
+    }
+  ]
+  name "solid(21)"
+  boundingObject Box {
+    size 2 0.1 0.5
+  }
+}
+Solid {
+  translation -7.05 6 1
+  rotation 0 0 1 1.5708
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 0.1 2.2
+      }
+    }
+  ]
+  name "solid(14)"
+  boundingObject Box {
+    size 1 0.1 2.2
+  }
+}
+Solid {
+  translation -7.05 -3 1
+  rotation 0 0 1 1.5708
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 0 0
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1 0.1 2.2
+      }
+    }
+  ]
+  name "solid(16)"
+  boundingObject Box {
+    size 1 0.1 2.2
+  }
+}
+Solid {
+  translation -7.05 1.5 1
+  rotation 0 0 1 -1.5707953071795862
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 8 0.1 2.2
+      }
+    }
+  ]
+  name "solid(10)"
+  boundingObject Box {
+    size 8 0.1 2.2
+  }
+}
+Solid {
+  translation 3.05 2 1
+  rotation 0 0 1 -1.5707953071795862
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 7 0.1 2.2
+      }
+    }
+  ]
+  name "solid(11)"
+  boundingObject Box {
+    size 7 0.1 2.2
+  }
+}
+Solid {
+  translation -2.01 2 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
+      }
+      geometry DEF Floor1 Box {
+        size 10 7 0.2
+      }
+    }
+  ]
+  boundingObject USE Floor1
+}
+DEF YELLOW_BALL Ball {
+  translation -3.46 4.2539e-09 0.47491
+  rotation -0.9999999999999999 0 0 4.6698143671502424e-15
+  name "YELLOW_BALL"
+  color 1 1 0
+  radius 0.375
+}
+DEF PURPLE_BALL Ball {
+  translation -3.13 2.77 0.47491
+  rotation -0.9999999999999999 0 0 4.6698143671502424e-15
+  name "PURPLE_BALL"
+  color 0.5 0 1
+  radius 0.375
+}
+DEF MAGENTA_BALL Ball {
+  translation 1.84 -0.63 1.79491
+  rotation -0.9999999999999999 0 0 4.6698143671502424e-15
+  name "MAGENTA_BALL"
+  color 1 0 1
+  radius 0.375
+}
+DEF CYAN_BALL Ball {
+  translation -0.48 3.24 0.47491
+  rotation -0.9999999999999999 0 0 4.6698143671502424e-15
+  name "CYAN_BALL"
+  color 0 1 1
+  radius 0.375
+}
+Robot {
+  translation 2 -2.5 0.35
+  children [
+    SliderJoint {
+      jointParameters JointParameters {
+        position 2
+        minStop -100
+        maxStop 100
+        staticFriction 100
+      }
+      device [
+        LinearMotor {
+          name "LINEAR_MOTOR_Z"
+          minPosition -100
+          maxPosition 100
+          muscles [
+            Muscle {
+              volume 0.1
+              color [
+                0.823529 0.184314 1
+              ]
+              visible FALSE
+            }
+          ]
+        }
+      ]
+      endPoint Solid {
+        translation 0 0 2
+        children [
+          SliderJoint {
+            jointParameters JointParameters {
+              position 0.1
+              axis -1 0 0
+              minStop -100
+              maxStop 100
+              staticFriction 100
+            }
+            device [
+              LinearMotor {
+                name "LINEAR_MOTOR_X"
+                minPosition -100
+                maxPosition 100
+                muscles [
+                  Muscle {
+                    volume 0.1
+                    color [
+                      0.823529 0.184314 1
+                    ]
+                    visible FALSE
+                  }
+                ]
+              }
+            ]
+            endPoint Solid {
+              translation -0.1 0 0
+              children [
+                SliderJoint {
+                  jointParameters JointParameters {
+                    position 0.1
+                    axis 0 1 0
+                    minStop -100
+                    maxStop 100
+                    staticFriction 100
+                  }
+                  device [
+                    LinearMotor {
+                      name "LINEAR_MOTOR_Y"
+                      minPosition -100
+                      maxPosition 100
+                      muscles [
+                        Muscle {
+                          volume 0.1
+                          color [
+                            0.823529 0.184314 1
+                          ]
+                          visible FALSE
+                        }
+                      ]
+                    }
+                  ]
+                  endPoint Solid {
+                    translation 0 0.1 0
+                    children [
+                      Solid {
+                        translation 0 0 -0.1
+                        rotation -1 0 0 4.7123
+                        children [
+                          SliderJoint {
+                            jointParameters JointParameters {
+                              position 0.4
+                              axis 1 0 0
+                            }
+                            device [
+                              DEF LINEAR_MOTOR_HOLDER LinearMotor {
+                                name "LINEAR_MOTOR_HOLDER"
+                                minPosition -100
+                                maxPosition 100
+                              }
+                            ]
+                            endPoint Solid {
+                              translation 0.4 -0.995 0
+                              children [
+                                Shape {
+                                  appearance Appearance {
+                                  }
+                                  geometry DEF HOLDER Box {
+                                    size 0.05 0.01 0.85
+                                  }
+                                }
+                              ]
+                              boundingObject USE HOLDER
+                              physics Physics {
+                                density 1
+                              }
+                            }
+                          }
+                          Shape {
+                            appearance Appearance {
+                              material Material {
+                              }
+                              texture ImageTexture {
+                                url [
+                                  "../../../../../Downloads/evan.jpg"
+                                ]
+                              }
+                            }
+                            geometry Mesh {
+                              url [
+                                "../../../../../Downloads/Hole_box_SMALL.stl"
+                              ]
+                            }
+                          }
+                        ]
+                        boundingObject DEF HOLE_BOX Mesh {
+                          url [
+                            "../../../../../Downloads/Hole_box_SMALL.stl"
+                          ]
+                        }
+                        physics Physics {
+                          density 1
+                        }
+                      }
+                      Shape {
+                        appearance Appearance {
+                          material Material {
+                          }
+                        }
+                        geometry Box {
+                          size 0.1 0.1 0.1
+                        }
+                      }
+                    ]
+                    boundingObject Box {
+                      size 0.1 0.1 0.1
+                    }
+                    physics Physics {
+                      density 0.01
+                    }
+                  }
+                }
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                    }
+                    texture ImageTexture {
+                      url [
+                        "../../../../../Downloads/vilemaw.webp.png"
+                      ]
+                    }
+                  }
+                  geometry Box {
+                    size 0.01 0.01 0.01
+                  }
+                }
+              ]
+              boundingObject Box {
+                size 0.01 0.01 0.01
+              }
+              physics Physics {
+                density 1
+              }
+            }
+          }
+          Shape {
+            appearance Appearance {
+              material Material {
+                ambientIntensity 0.1
+                shininess 0.9
+              }
+              texture ImageTexture {
+                url [
+                  "https://cdn.discordapp.com/attachments/948823044707713037/1492258750487335064/IMG_9373.jpg?ex=69e1ee02&is=69e09c82&hm=5a2530f67eeb901000e8b42f439eff4216df03e45be119e9ea7d2921869dc5e6&"
+                ]
+              }
+            }
+            geometry DEF SMALL_BOX Box {
+              size 0.01 0.01 0.01
+            }
+          }
+        ]
+        boundingObject USE SMALL_BOX
+        physics Physics {
+          density 0.1
+        }
+      }
+    }
+    Shape {
+      appearance Appearance {
+        material Material {
+          ambientIntensity 1
+          shininess 0
+        }
+        texture ImageTexture {
+          url [
+            "../../../../../Downloads/evan.jpg"
+          ]
+        }
+      }
+      geometry DEF BASE Box {
+        size 1.9 1.9 0.5
+      }
+    }
+  ]
+  boundingObject USE BASE
+  physics Physics {
+    density 300
+  }
+  controller "test"
+  supervisor TRUE
+}
