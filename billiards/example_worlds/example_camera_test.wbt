@@ -7,8 +7,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.5076376945805157 -0.5020432301492836 0.7001832375187601 4.353190780501323
-  position -3.7814834577725946 7.680756369125493 19.734576348947396
+  orientation 0.07615213408255174 0.11383640173646628 -0.9905766634210434 1.1859853897500066
+  position -2.3624195346546477 7.354140550773818 2.7640237046139333
 }
 TexturedBackground {
   texture "factory"
@@ -447,7 +447,7 @@ DEF PURPLE_BALL Ball {
   radius 0.375
 }
 DEF MAGENTA_BALL Ball {
-  translation 1.84 -0.63 1.79491
+  translation 1.84 -0.63 0.55491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "MAGENTA_BALL"
   color 1 0 1
@@ -465,7 +465,7 @@ Robot {
   children [
     SliderJoint {
       jointParameters JointParameters {
-        position 2
+        position 1.2
         minStop -100
         maxStop 100
         staticFriction 100
@@ -487,7 +487,7 @@ Robot {
         }
       ]
       endPoint Solid {
-        translation 0 0 2
+        translation 0 0 1.2
         children [
           SliderJoint {
             jointParameters JointParameters {
@@ -547,6 +547,19 @@ Robot {
                         translation 0 0 -0.1
                         rotation -1 0 0 4.7123
                         children [
+                          DEF CAMERA Camera {
+                            translation 0 -1 0
+                            rotation -0.5773509358554485 0.5773509358554485 0.5773489358556708 -2.094395307179586
+                            name "CAMERA"
+                            recognitionColors [
+                              0.5 0 1
+                            ]
+                            width 640
+                            height 640
+                            recognition Recognition {
+                              maxObjects 10
+                            }
+                          }
                           SliderJoint {
                             jointParameters JointParameters {
                               position 0.4
@@ -579,6 +592,9 @@ Robot {
                           Shape {
                             appearance Appearance {
                               material Material {
+                                emissiveColor 1 0 0
+                                specularColor 1 0 0
+                                transparency 0.3
                               }
                               texture ImageTexture {
                                 url [
@@ -667,16 +683,9 @@ Robot {
       }
     }
     Shape {
-      appearance Appearance {
-        material Material {
-          ambientIntensity 1
-          shininess 0
-        }
-        texture ImageTexture {
-          url [
-            "../../../../../Downloads/evan.jpg"
-          ]
-        }
+      appearance PBRAppearance {
+        roughness 1
+        metalness 0
       }
       geometry DEF BASE Box {
         size 1.9 1.9 0.5
@@ -687,6 +696,9 @@ Robot {
   physics Physics {
     density 300
   }
+  recognitionColors [
+    0.5 0 1
+  ]
   controller "test"
   supervisor TRUE
 }
