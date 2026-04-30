@@ -1,8 +1,6 @@
-from bdb import checkfuncname
 from controller import Robot, Camera, Lidar
 from enum import Enum, IntEnum
-from PIL import Image
-
+#from PIL import Image
 import numpy as np
 
 
@@ -90,33 +88,42 @@ class Solver:
             self.robot.step(TIME_STEP)
     
     def test(self):
-        positions = [1, 2, -2, -4, 5, 1, 0, 10, 1, 10, 5]
 
         # go to ball position
         self.robot.step(64 * 10)
-        self.z_motor.setPosition(15)
+        self.z_motor.setPosition(14)
         self.x_motor.setPosition(4)
         self.y_motor.setPosition(4)
         self.robot.step(64 * 25)
 
+    def test_midpoints(self):
+        # go to camera position
+        self.robot.step(64 * 10)
+        self.z_motor.setPosition(13)
+        self.x_motor.setPosition(4)
+        self.y_motor.setPosition(4)
+        self.robot.step(64 * 25)
+
+        img_vals = self.get_image_array()
+        img_vals_dup = self.get_image_array()
+
+        midpoints = [self.get_midpoint(img_vals, Color.CYAN),
+        self.get_midpoint(img_vals, Color.PURPLE),
+        self.get_midpoint(img_vals, Color.MAGENTA),
+        self.get_midpoint(img_vals, Color.YELLOW)]
+
+        for r in range(CAM_HEIGHT):
+            for c in range(CAM_WIDTH):
+                for point in midpoints:
+                    new_vec = np.array([r, c])
+                    if (np.linalg.norm(new_vec - point) < 5):
+                        img_vals_dup[r][c] = [255, 0, 0]
+
+        #img = Image.fromarray(img_vals_dup)
+        #img.save('/home/jarsnow/ez/classified.png')
 
 def main():
     solver = Solver()
-    solver.test()
-    solver.wait(5)
-
-    img_vals = solver.get_image_array()
-    img_vals_dup = solver.get_image_array()
-    
-    midpoints = [solver.get_midpoint(img_vals, Color.CYAN),
-    solver.get_midpoint(img_vals, Color.PURPLE),
-    solver.get_midpoint(img_vals, Color.MAGENTA),
-    solver.get_midpoint(img_vals, Color.YELLOW)]
-
-    img = Image.fromarray(img_vals_dup)
-    img.save('/home/jarsnow/ez/classified.png')
-
-    img = Image.fromarray(img_vals)
-    img.save('/home/jarsnow/ez/output_image.png')
+    solver.test_midpoints()
 
 main()

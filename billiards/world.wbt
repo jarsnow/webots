@@ -7,8 +7,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation 0.07615213408255174 0.11383640173646628 -0.9905766634210434 1.1859853897500066
-  position -2.3624195346546477 7.354140550773818 2.7640237046139333
+  orientation -0.5999838066151723 -0.004827659437641102 0.799997578436286 3.154715005084884
+  position 5.9315282754074055 0.5760478858771876 24.072356446898645
 }
 TexturedBackground {
   texture "factory"
@@ -433,39 +433,39 @@ Solid {
   boundingObject USE Floor1
 }
 DEF YELLOW_BALL Ball {
-  translation -3.46 4.2539e-09 0.47491
+  translation -6.48 4.2539e-09 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "YELLOW_BALL"
   color 1 1 0
   radius 0.375
 }
 DEF PURPLE_BALL Ball {
-  translation -3.13 2.77 0.47491
+  translation -6.68 -1.76 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "PURPLE_BALL"
   color 0.5 0 1
   radius 0.375
 }
 DEF MAGENTA_BALL Ball {
-  translation 1.84 -0.63 0.55491
+  translation -6.42 2.19 0.55491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "MAGENTA_BALL"
   color 1 0 1
   radius 0.375
 }
 DEF CYAN_BALL Ball {
-  translation -0.48 3.24 0.47491
+  translation -6.72 3.24 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "CYAN_BALL"
   color 0 1 1
   radius 0.375
 }
-Robot {
+DEF AGENT Robot {
   translation 2 -2.5 0.35
   children [
     SliderJoint {
       jointParameters JointParameters {
-        position 1.2
+        position 1
         minStop -100
         maxStop 100
         staticFriction 100
@@ -475,6 +475,7 @@ Robot {
           name "LINEAR_MOTOR_Z"
           minPosition -100
           maxPosition 100
+          maxForce 100
           muscles [
             Muscle {
               volume 0.1
@@ -487,7 +488,7 @@ Robot {
         }
       ]
       endPoint Solid {
-        translation 0 0 1.2
+        translation 0 0 1
         children [
           SliderJoint {
             jointParameters JointParameters {
@@ -700,5 +701,10 @@ Robot {
     0.5 0 1
   ]
   controller "test"
+  supervisor TRUE
+}
+DEF SUPERVISOR Robot {
+  name "robot(1)"
+  controller "supervisor"
   supervisor TRUE
 }
