@@ -24,6 +24,8 @@ class Tester:
 
         self.agent = self.supervisor.getFromDef("AGENT")
 
+        self.failing_info = []
+
         self.place_balls()
     
 
@@ -39,6 +41,9 @@ class Tester:
         #print(translation)
 
         z_check = (z > 0.2 and z < 0.3)
+        
+        if (not z_check):
+            return False
 
         # check x,y to see that ball is around where the pocket is
         if (pocket_color == Color.RED):
@@ -90,7 +95,10 @@ class Tester:
         rng = np.random.default_rng()
         balls = [self.cyan_ball, self.magenta_ball, self.yellow_ball, self.purple_ball]
 
-        for ball in balls:
+        # info for tracking balls when it fails
+        ball_colors = [Color.CYAN, Color.MAGENTA, Color.YELLOW, Color.PURPLE]
+
+        for ball, ball_color in zip(balls, ball_colors):
 
             cont = True
             while cont:
@@ -114,6 +122,9 @@ class Tester:
                     cont = False
                     points_to_avoid.append((sample_x, sample_y))
 
+                    # add point to info
+                    self.failing_info.append((ball_color, (sample_x, sample_y)))
+
                     # move ball to point
                     ball.getField("rotation").setSFRotation([-1, 0, 0, 0]) # reset rotation, yes it is -1, 0, 0, 0
                     z_value = 0.4749 # taken from webots
@@ -123,6 +134,9 @@ class Tester:
 
     # used to test one iteration of a full competition-like run through
     def test(self):
+        # if it is not solved in 500 steps, then we have failed
+        TIMEOUT_VAL = 500
+        time_steps = 0
         # check that balls are in correct positions for at least 25 timesteps
         done_steps = 0
         
@@ -134,7 +148,19 @@ class Tester:
                 if (done_steps == 1):
                     print("All balls are okay... waiting 30 more timesteps...")
 
+            time_steps += 1
             self.supervisor.step(TIME_STEP)
+
+            # end if over 500 timesteps have passed
+            if (time_steps > TIMEOUT_VAL):
+                print("500 timesteps passed, task not completed...")
+                print("failing info here:")
+
+                for color, pos in self.failing_info:
+                    # print color
+                    print(f"{color} is started at {pos}")
+
+                self.reset_env()
 
         self.reset_env()
         print("All tests passed!")

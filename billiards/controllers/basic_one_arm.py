@@ -184,7 +184,6 @@ class Solver:
             self.go_to_pocket(pocket_color)
             self.dropoff_ball()
 
-    
 
     def test(self):
         self.z_motor.setPosition(1)
