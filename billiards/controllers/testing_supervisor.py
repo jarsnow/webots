@@ -134,26 +134,31 @@ class Tester:
 
     # used to test one iteration of a full competition-like run through
     def test(self):
-        # if it is not solved in 500 steps, then we have failed
-        TIMEOUT_VAL = 500
+        # if it is not solved in 250 steps, then we have failed
+        TIMEOUT_VAL = 250
+        WAIT_VAL = 10
+
+        completed_at = 0
         time_steps = 0
-        # check that balls are in correct positions for at least 25 timesteps
+        # check that balls are in correct positions for at least WAIT_VAL timesteps
         done_steps = 0
         
-        while (done_steps <= 25):
+        while (done_steps <= 10):
             if self.is_finished():
                 done_steps += 1
 
                 # first timestep of balls being in the right spot, send a message
                 if (done_steps == 1):
-                    print("All balls are okay... waiting 30 more timesteps...")
+                    
+                    print(f"All balls are okay... waiting {WAIT_VAL} more timesteps...")
+                    completed_at = time_steps
 
             time_steps += 1
             self.supervisor.step(TIME_STEP)
 
             # end if over 500 timesteps have passed
             if (time_steps > TIMEOUT_VAL):
-                print("500 timesteps passed, task not completed...")
+                print(f"{TIMEOUT_VAL} timesteps passed, task not completed...")
                 print("failing info here:")
 
                 for color, pos in self.failing_info:
@@ -163,7 +168,7 @@ class Tester:
                 self.reset_env()
 
         self.reset_env()
-        print("All tests passed!")
+        print(f"All tests passed! Completed at time_step = {completed_at}")
 
 
 def main():

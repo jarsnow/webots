@@ -7,8 +7,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.5999838066151723 -0.004827659437641102 0.799997578436286 3.154715005084884
-  position 5.9315282754074055 0.5760478858771876 24.072356446898645
+  orientation 0.5653120663021742 0.5665978741256595 -0.599490714464744 2.0592341372144247
+  position -2.410484450352699 3.7951091655118963 33.84286018186451
 }
 TexturedBackground {
   texture "factory"
@@ -447,7 +447,7 @@ DEF PURPLE_BALL Ball {
   radius 0.375
 }
 DEF MAGENTA_BALL Ball {
-  translation -6.42 2.19 0.55491
+  translation -6.6 2.19 0.55491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "MAGENTA_BALL"
   color 1 0 1
@@ -472,7 +472,7 @@ DEF AGENT Robot {
       }
       device [
         LinearMotor {
-          name "LINEAR_MOTOR_Z"
+          name "LINEAR_MOTOR_Z3"
           minPosition -100
           maxPosition 100
           maxForce 100
@@ -480,15 +480,14 @@ DEF AGENT Robot {
             Muscle {
               volume 0.1
               color [
-                0.823529 0.184314 1
+                1 1 0
               ]
-              visible FALSE
             }
           ]
         }
       ]
       endPoint Solid {
-        translation 0 0 1
+        translation -0.3 -0.6 1
         children [
           SliderJoint {
             jointParameters JointParameters {
@@ -500,16 +499,15 @@ DEF AGENT Robot {
             }
             device [
               LinearMotor {
-                name "LINEAR_MOTOR_X"
+                name "LINEAR_MOTOR_X3"
                 minPosition -100
                 maxPosition 100
                 muscles [
                   Muscle {
                     volume 0.1
                     color [
-                      0.823529 0.184314 1
+                      1 1 0
                     ]
-                    visible FALSE
                   }
                 ]
               }
@@ -527,16 +525,15 @@ DEF AGENT Robot {
                   }
                   device [
                     LinearMotor {
-                      name "LINEAR_MOTOR_Y"
+                      name "LINEAR_MOTOR_Y3"
                       minPosition -100
                       maxPosition 100
                       muscles [
                         Muscle {
                           volume 0.1
                           color [
-                            0.823529 0.184314 1
+                            1 1 0
                           ]
-                          visible FALSE
                         }
                       ]
                     }
@@ -567,8 +564,8 @@ DEF AGENT Robot {
                               axis 1 0 0
                             }
                             device [
-                              DEF LINEAR_MOTOR_HOLDER LinearMotor {
-                                name "LINEAR_MOTOR_HOLDER"
+                              DEF LINEAR_MOTOR_HOLDER3 LinearMotor {
+                                name "LINEAR_MOTOR_HOLDER3"
                                 minPosition -100
                                 maxPosition 100
                               }
@@ -605,14 +602,624 @@ DEF AGENT Robot {
                             }
                             geometry Mesh {
                               url [
-                                "../../../../../Downloads/Hole_box_SMALL.stl"
+                                "../EXTRAS/Hole_box_SMALL.stl"
                               ]
                             }
                           }
                         ]
                         boundingObject DEF HOLE_BOX Mesh {
                           url [
-                            "../../../../../Downloads/Hole_box_SMALL.stl"
+                            "../EXTRAS/Hole_box_SMALL.stl"
+                          ]
+                        }
+                        physics Physics {
+                          density 1
+                        }
+                      }
+                      Shape {
+                        appearance Appearance {
+                          material Material {
+                          }
+                        }
+                        geometry Box {
+                          size 0.1 0.1 0.1
+                        }
+                      }
+                    ]
+                    boundingObject Box {
+                      size 0.1 0.1 0.1
+                    }
+                    physics Physics {
+                      density 0.01
+                    }
+                  }
+                }
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                    }
+                    texture ImageTexture {
+                      url [
+                        "../../../../../Downloads/vilemaw.webp.png"
+                      ]
+                    }
+                  }
+                  geometry Box {
+                    size 0.01 0.01 0.01
+                  }
+                }
+              ]
+              boundingObject Box {
+                size 0.01 0.01 0.01
+              }
+              physics Physics {
+                density 1
+              }
+            }
+          }
+          Shape {
+            appearance Appearance {
+              material Material {
+                ambientIntensity 0.1
+                shininess 0.9
+              }
+              texture ImageTexture {
+                url [
+                  "https://cdn.discordapp.com/attachments/948823044707713037/1492258750487335064/IMG_9373.jpg?ex=69e1ee02&is=69e09c82&hm=5a2530f67eeb901000e8b42f439eff4216df03e45be119e9ea7d2921869dc5e6&"
+                ]
+              }
+            }
+            geometry DEF SMALL_BOX Box {
+              size 0.01 0.01 0.01
+            }
+          }
+        ]
+        name "solid(3)"
+        boundingObject USE SMALL_BOX
+        physics Physics {
+          density 0.1
+        }
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position 1
+        minStop -100
+        maxStop 100
+        staticFriction 100
+      }
+      device [
+        LinearMotor {
+          name "LINEAR_MOTOR_Z2"
+          minPosition -100
+          maxPosition 100
+          maxForce 100
+          muscles [
+            Muscle {
+              volume 0.1
+              color [
+                1 0 1
+              ]
+            }
+          ]
+        }
+      ]
+      endPoint Solid {
+        translation 0.6 0.3 1
+        children [
+          SliderJoint {
+            jointParameters JointParameters {
+              position 0.1
+              axis -1 0 0
+              minStop -100
+              maxStop 100
+              staticFriction 100
+            }
+            device [
+              LinearMotor {
+                name "LINEAR_MOTOR_X2"
+                minPosition -100
+                maxPosition 100
+                muscles [
+                  Muscle {
+                    volume 0.1
+                    color [
+                      1 0 1
+                    ]
+                  }
+                ]
+              }
+            ]
+            endPoint Solid {
+              translation -0.1 0 0
+              children [
+                SliderJoint {
+                  jointParameters JointParameters {
+                    position 0.1
+                    axis 0 1 0
+                    minStop -100
+                    maxStop 100
+                    staticFriction 100
+                  }
+                  device [
+                    LinearMotor {
+                      name "LINEAR_MOTOR_Y2"
+                      minPosition -100
+                      maxPosition 100
+                      muscles [
+                        Muscle {
+                          volume 0.1
+                          color [
+                            1 0 1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                  endPoint Solid {
+                    translation 0 0.1 0
+                    children [
+                      Solid {
+                        translation 0 0 -0.1
+                        rotation -1 0 0 4.7123
+                        children [
+                          DEF CAMERA Camera {
+                            translation 0 -1 0
+                            rotation -0.5773509358554485 0.5773509358554485 0.5773489358556708 -2.094395307179586
+                            name "CAMERA"
+                            recognitionColors [
+                              0.5 0 1
+                            ]
+                            width 640
+                            height 640
+                            recognition Recognition {
+                              maxObjects 10
+                            }
+                          }
+                          SliderJoint {
+                            jointParameters JointParameters {
+                              position 0.4
+                              axis 1 0 0
+                            }
+                            device [
+                              DEF LINEAR_MOTOR_HOLDER LinearMotor {
+                                name "LINEAR_MOTOR_HOLDER2"
+                                minPosition -100
+                                maxPosition 100
+                              }
+                            ]
+                            endPoint Solid {
+                              translation 0.4 -0.995 0
+                              children [
+                                Shape {
+                                  appearance Appearance {
+                                  }
+                                  geometry DEF HOLDER Box {
+                                    size 0.05 0.01 0.85
+                                  }
+                                }
+                              ]
+                              boundingObject USE HOLDER
+                              physics Physics {
+                                density 1
+                              }
+                            }
+                          }
+                          Shape {
+                            appearance Appearance {
+                              material Material {
+                                emissiveColor 1 0 0
+                                specularColor 1 0 0
+                                transparency 0.3
+                              }
+                              texture ImageTexture {
+                                url [
+                                  "../../../../../Downloads/evan.jpg"
+                                ]
+                              }
+                            }
+                            geometry Mesh {
+                              url [
+                                "../EXTRAS/Hole_box_SMALL.stl"
+                              ]
+                            }
+                          }
+                        ]
+                        boundingObject DEF HOLE_BOX Mesh {
+                          url [
+                            "../EXTRAS/Hole_box_SMALL.stl"
+                          ]
+                        }
+                        physics Physics {
+                          density 1
+                        }
+                      }
+                      Shape {
+                        appearance Appearance {
+                          material Material {
+                          }
+                        }
+                        geometry Box {
+                          size 0.1 0.1 0.1
+                        }
+                      }
+                    ]
+                    boundingObject Box {
+                      size 0.1 0.1 0.1
+                    }
+                    physics Physics {
+                      density 0.01
+                    }
+                  }
+                }
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                    }
+                    texture ImageTexture {
+                      url [
+                        "../../../../../Downloads/vilemaw.webp.png"
+                      ]
+                    }
+                  }
+                  geometry Box {
+                    size 0.01 0.01 0.01
+                  }
+                }
+              ]
+              boundingObject Box {
+                size 0.01 0.01 0.01
+              }
+              physics Physics {
+                density 1
+              }
+            }
+          }
+          Shape {
+            appearance Appearance {
+              material Material {
+                ambientIntensity 0.1
+                shininess 0.9
+              }
+              texture ImageTexture {
+                url [
+                  "https://cdn.discordapp.com/attachments/948823044707713037/1492258750487335064/IMG_9373.jpg?ex=69e1ee02&is=69e09c82&hm=5a2530f67eeb901000e8b42f439eff4216df03e45be119e9ea7d2921869dc5e6&"
+                ]
+              }
+            }
+            geometry DEF SMALL_BOX Box {
+              size 0.01 0.01 0.01
+            }
+          }
+        ]
+        name "solid(2)"
+        boundingObject USE SMALL_BOX
+        physics Physics {
+          density 0.1
+        }
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position 1
+        minStop -100
+        maxStop 100
+        staticFriction 100
+      }
+      device [
+        LinearMotor {
+          name "LINEAR_MOTOR_Z1"
+          minPosition -100
+          maxPosition 100
+          maxForce 100
+          muscles [
+            Muscle {
+              volume 0.1
+              color [
+                0 1 1
+              ]
+            }
+          ]
+        }
+      ]
+      endPoint Solid {
+        translation -0.3 0.3 1
+        children [
+          SliderJoint {
+            jointParameters JointParameters {
+              position 0.1
+              axis -1 0 0
+              minStop -100
+              maxStop 100
+              staticFriction 100
+            }
+            device [
+              LinearMotor {
+                name "LINEAR_MOTOR_X1"
+                minPosition -100
+                maxPosition 100
+                muscles [
+                  Muscle {
+                    volume 0.1
+                    color [
+                      0 1 1
+                    ]
+                  }
+                ]
+              }
+            ]
+            endPoint Solid {
+              translation -0.1 0 0
+              children [
+                SliderJoint {
+                  jointParameters JointParameters {
+                    position 0.1
+                    axis 0 1 0
+                    minStop -100
+                    maxStop 100
+                    staticFriction 100
+                  }
+                  device [
+                    LinearMotor {
+                      name "LINEAR_MOTOR_Y1"
+                      minPosition -100
+                      maxPosition 100
+                      muscles [
+                        Muscle {
+                          volume 0.1
+                          color [
+                            0 1 1
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                  endPoint Solid {
+                    translation 0 0.1 0
+                    children [
+                      Solid {
+                        translation 0 0 -0.1
+                        rotation -1 0 0 4.7123
+                        children [
+                          DEF CAMERA Camera {
+                            translation 0 -1 0
+                            rotation -0.5773509358554485 0.5773509358554485 0.5773489358556708 -2.094395307179586
+                            name "CAMERA"
+                            recognitionColors [
+                              0.5 0 1
+                            ]
+                            width 640
+                            height 640
+                            recognition Recognition {
+                              maxObjects 10
+                            }
+                          }
+                          SliderJoint {
+                            jointParameters JointParameters {
+                              position 0.4
+                              axis 1 0 0
+                            }
+                            device [
+                              DEF LINEAR_MOTOR_HOLDER1 LinearMotor {
+                                name "LINEAR_MOTOR_HOLDER1"
+                                minPosition -100
+                                maxPosition 100
+                              }
+                            ]
+                            endPoint Solid {
+                              translation 0.4 -0.995 0
+                              children [
+                                Shape {
+                                  appearance Appearance {
+                                  }
+                                  geometry DEF HOLDER Box {
+                                    size 0.05 0.01 0.85
+                                  }
+                                }
+                              ]
+                              boundingObject USE HOLDER
+                              physics Physics {
+                                density 1
+                              }
+                            }
+                          }
+                          Shape {
+                            appearance Appearance {
+                              material Material {
+                                emissiveColor 1 0 0
+                                specularColor 1 0 0
+                                transparency 0.3
+                              }
+                              texture ImageTexture {
+                                url [
+                                  "../../../../../Downloads/evan.jpg"
+                                ]
+                              }
+                            }
+                            geometry Mesh {
+                              url [
+                                "../EXTRAS/Hole_box_SMALL.stl"
+                              ]
+                            }
+                          }
+                        ]
+                        boundingObject DEF HOLE_BOX Mesh {
+                          url [
+                            "../EXTRAS/Hole_box_SMALL.stl"
+                          ]
+                        }
+                        physics Physics {
+                          density 1
+                        }
+                      }
+                      Shape {
+                        appearance Appearance {
+                          material Material {
+                          }
+                        }
+                        geometry Box {
+                          size 0.1 0.1 0.1
+                        }
+                      }
+                    ]
+                    boundingObject Box {
+                      size 0.1 0.1 0.1
+                    }
+                    physics Physics {
+                      density 0.01
+                    }
+                  }
+                }
+                Shape {
+                  appearance Appearance {
+                    material Material {
+                    }
+                    texture ImageTexture {
+                      url [
+                        "../../../../../Downloads/vilemaw.webp.png"
+                      ]
+                    }
+                  }
+                  geometry Box {
+                    size 0.01 0.01 0.01
+                  }
+                }
+              ]
+              boundingObject Box {
+                size 0.01 0.01 0.01
+              }
+              physics Physics {
+                density 1
+              }
+            }
+          }
+          Shape {
+            appearance Appearance {
+              material Material {
+                ambientIntensity 0.1
+                shininess 0.9
+              }
+              texture ImageTexture {
+                url [
+                  "https://cdn.discordapp.com/attachments/948823044707713037/1492258750487335064/IMG_9373.jpg?ex=69e1ee02&is=69e09c82&hm=5a2530f67eeb901000e8b42f439eff4216df03e45be119e9ea7d2921869dc5e6&"
+                ]
+              }
+            }
+            geometry DEF SMALL_BOX Box {
+              size 0.01 0.01 0.01
+            }
+          }
+        ]
+        name "solid(1)"
+        boundingObject USE SMALL_BOX
+        physics Physics {
+          density 0.1
+        }
+      }
+    }
+    SliderJoint {
+      jointParameters JointParameters {
+        position 1
+        minStop -100
+        maxStop 100
+        staticFriction 100
+      }
+      device [
+        LinearMotor {
+          name "LINEAR_MOTOR_Z0"
+          maxVelocity 10000
+          minPosition -100
+          maxPosition 100
+          maxForce 100
+          muscles [
+            Muscle {
+              volume 0.1
+              color [
+                0 1 0
+              ]
+            }
+          ]
+        }
+      ]
+      endPoint Solid {
+        translation 0 0 1
+        children [
+          SliderJoint {
+            jointParameters JointParameters {
+              position 0.1
+              axis -1 0 0
+              minStop -100
+              maxStop 100
+              staticFriction 100
+            }
+            device [
+              LinearMotor {
+                name "LINEAR_MOTOR_X0"
+                maxVelocity 10000
+                minPosition -100
+                maxPosition 100
+                muscles [
+                  Muscle {
+                    volume 0.1
+                    color [
+                      0 1 0
+                    ]
+                  }
+                ]
+              }
+            ]
+            endPoint Solid {
+              translation -0.1 0 0
+              children [
+                SliderJoint {
+                  jointParameters JointParameters {
+                    position 0.1
+                    axis 0 1 0
+                    minStop -100
+                    maxStop 100
+                    staticFriction 100
+                  }
+                  device [
+                    LinearMotor {
+                      name "LINEAR_MOTOR_Y0"
+                      maxVelocity 10000
+                      minPosition -100
+                      maxPosition 100
+                      muscles [
+                        Muscle {
+                          volume 0.1
+                          color [
+                            0 1 0
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                  endPoint Solid {
+                    translation 0.08 0.1 0
+                    children [
+                      Solid {
+                        translation 0 0 -0.1
+                        rotation -1 0 0 4.7123
+                        children [
+                          DEF CAMERA Camera {
+                            translation 0 -1 0
+                            rotation -0.5773509358554485 0.5773509358554485 0.5773489358556708 -2.094395307179586
+                            name "CAMERA"
+                            recognitionColors [
+                              0.5 0 1
+                            ]
+                            fieldOfView 0.1975
+                            width 640
+                            height 640
+                            recognition Recognition {
+                              maxObjects 10
+                            }
+                          }
+                        ]
+                        boundingObject DEF HOLE_BOX Mesh {
+                          url [
+                            ""
                           ]
                         }
                         physics Physics {
