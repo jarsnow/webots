@@ -1,6 +1,5 @@
-from controller import Robot, Camera, Lidar, Supervisor
+from controller import Supervisor
 from enum import Enum, IntEnum
-#from PIL import Image
 import numpy as np
 
 TIME_STEP = 64
@@ -83,15 +82,18 @@ class Tester:
 
 
     def place_balls(self):
-        # (x,y)
-        points_to_avoid = [(2.0, -2.5), # starting area
-                           (-7, -3.5), # red corner
-                           (-7, 6.5), # green corner
-                           (3, 6.5)] # blue corner
-    
+
         # avoid all other objects by this radius
         # also be this distance away from each wall
-        avoid_radius = 1.75
+        large_avoid_radius = 1.75
+        small_avoid_radius = 1.25
+
+        # (x,y)
+        points_to_avoid = [((2.0, -2.5), large_avoid_radius), # starting area
+                           ((-7, -3.5), large_avoid_radius), # red corner
+                           ((-7, 6.5), large_avoid_radius), # green corner
+                           ((3, 6.5), large_avoid_radius)] # blue corner
+
         rng = np.random.default_rng()
         balls = [self.cyan_ball, self.magenta_ball, self.yellow_ball, self.purple_ball]
 
@@ -103,24 +105,28 @@ class Tester:
             cont = True
             while cont:
                 # randomly generate a point within the walls + avoid_radius
-                x_bound = (-7 + avoid_radius, 3 - avoid_radius)
-                y_bound = (-3.5 + avoid_radius, 6.5 - avoid_radius)
+                x_bound = (-7 + small_avoid_radius, 3 - small_avoid_radius)
+                y_bound = (-3.5 + small_avoid_radius, 6.5 - small_avoid_radius)
 
                 sample_x = rng.uniform(x_bound[0], x_bound[1])
                 sample_y = rng.uniform(y_bound[0], y_bound[1])
 
                 # check each point, that it is at least avoid_radius away from each
-                for point in points_to_avoid:
+                for i in range(len(points_to_avoid)):
+                    point = points_to_avoid[i][0]
+                    avoid_radius = points_to_avoid[i][1]
+
                     to_avoid = np.array(list(point))
                     random_point = np.array([sample_x, sample_y])
 
                     # generate another point
                     if (np.linalg.norm(to_avoid - random_point) < avoid_radius):
                         break
+
                 else:
                     # random point is good
                     cont = False
-                    points_to_avoid.append((sample_x, sample_y))
+                    points_to_avoid.append(((sample_x, sample_y), small_avoid_radius))
 
                     # add point to info
                     self.failing_info.append((ball_color, (sample_x, sample_y)))

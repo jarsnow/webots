@@ -7,8 +7,8 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 WorldInfo {
 }
 Viewpoint {
-  orientation 0.5653120663021742 0.5665978741256595 -0.599490714464744 2.0592341372144247
-  position -2.410484450352699 3.7951091655118963 33.84286018186451
+  orientation 0.5173193270439335 -0.5171551249709492 -0.681858702799263 4.337902117309919
+  position -1.120445697647516 -5.905410217749523 27.2158816058956
 }
 TexturedBackground {
   texture "factory"
@@ -433,28 +433,28 @@ Solid {
   boundingObject USE Floor1
 }
 DEF YELLOW_BALL Ball {
-  translation -6.48 4.2539e-09 0.47491
+  translation 0.704829 3.07177 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "YELLOW_BALL"
   color 1 1 0
   radius 0.375
 }
 DEF PURPLE_BALL Ball {
-  translation -6.68 -1.76 0.47491
+  translation 1.65352 1.7234 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "PURPLE_BALL"
   color 0.5 0 1
   radius 0.375
 }
 DEF MAGENTA_BALL Ball {
-  translation -6.6 2.19 0.55491
+  translation -1.18626 3.20091 0.55491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "MAGENTA_BALL"
   color 1 0 1
   radius 0.375
 }
 DEF CYAN_BALL Ball {
-  translation -6.72 3.24 0.47491
+  translation -4.80337 0.28364 0.47491
   rotation -0.9999999999999999 0 0 4.6698143671502424e-15
   name "CYAN_BALL"
   color 0 1 1
@@ -479,6 +479,7 @@ DEF AGENT Robot {
           muscles [
             Muscle {
               volume 0.1
+              startOffset -0.4 -0.7 0
               color [
                 1 1 0
               ]
@@ -487,7 +488,8 @@ DEF AGENT Robot {
         }
       ]
       endPoint Solid {
-        translation -0.3 -0.6 1
+        translation -0.3 -0.6 0.9226115517223756
+        rotation -0.6777137162513716 -0.05564424530674082 0.73321745530845 6.818486841591697e-05
         children [
           SliderJoint {
             jointParameters JointParameters {
@@ -697,6 +699,7 @@ DEF AGENT Robot {
           muscles [
             Muscle {
               volume 0.1
+              startOffset 0.3 0.3 0
               color [
                 1 0 1
               ]
@@ -915,6 +918,7 @@ DEF AGENT Robot {
           muscles [
             Muscle {
               volume 0.1
+              startOffset -0.3 0.3 0
               color [
                 0 1 1
               ]
@@ -1146,7 +1150,7 @@ DEF AGENT Robot {
         children [
           SliderJoint {
             jointParameters JointParameters {
-              position 0.1
+              position 0.2
               axis -1 0 0
               minStop -100
               maxStop 100
@@ -1169,7 +1173,7 @@ DEF AGENT Robot {
               }
             ]
             endPoint Solid {
-              translation -0.1 0 0
+              translation -0.2 0 0
               children [
                 SliderJoint {
                   jointParameters JointParameters {
@@ -1291,9 +1295,14 @@ DEF AGENT Robot {
       }
     }
     Shape {
-      appearance PBRAppearance {
-        roughness 1
-        metalness 0
+      appearance Appearance {
+        texture ImageTexture {
+          url [
+            "../EXTRAS/rlf_grey.png"
+          ]
+          repeatS FALSE
+          repeatT FALSE
+        }
       }
       geometry DEF BASE Box {
         size 1.9 1.9 0.5

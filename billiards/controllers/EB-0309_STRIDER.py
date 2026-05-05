@@ -1,6 +1,5 @@
 from controller import Robot, Camera, Lidar
 from enum import Enum, IntEnum
-from PIL import Image
 import numpy as np
 
 
@@ -175,7 +174,7 @@ class Solver:
    
         # go down
         for arm in self.all_arms:
-            arm[2].setPosition(1.1)
+            arm[2].setPosition(1.15)
         self.wait(10)
 
         # close holder motor
@@ -218,29 +217,6 @@ class Solver:
                 motor.setVelocity(new_velocities[i])
 
 
-    def test_midpoints(self):
-        # go to camera position
-        self.go_to_cam_position(0)
-
-        img_vals = self.get_image_array()
-        img_vals_dup = self.get_image_array()
-
-        midpoints = [self.get_midpoint(img_vals, Color.CYAN),
-        self.get_midpoint(img_vals, Color.PURPLE),
-        self.get_midpoint(img_vals, Color.MAGENTA),
-        self.get_midpoint(img_vals, Color.YELLOW)]
-
-        for r in range(CAM_HEIGHT):
-            for c in range(CAM_WIDTH):
-                for point in midpoints:
-                    new_vec = np.array([r, c])
-                    if (np.linalg.norm(new_vec - point) < 3):
-                        img_vals_dup[r][c] = [255, 0, 0]
-
-        img = Image.fromarray(img_vals_dup)
-        img.save('/home/jarsnow/ez/classified.png')
-
-
     def solve(self):
         self.go_to_cam_position(0)
         img_vals = self.get_image_array()
@@ -269,20 +245,39 @@ class Solver:
         
         self.go_to_pocket(1,Color.BLUE, wait=0)
         self.go_to_pocket(2,Color.RED, wait=0)
-        self.go_to_pocket(3,Color.GREEN)
+        self.go_to_pocket(3,Color.GREEN, wait=12)
 
-        self.dropoff_balls()
+        self.dropoff_balls(wait=10)
 
+        # all done, time to mess around 
+        purple_coords = self.get_meters_from_pixels(self.get_midpoint(img_vals, Color.PURPLE))
+        self.motors[2][2].setPosition(3)
+        self.wait(5)
 
-    def test(self):
-        self.motors[3][2].setPosition(5)
+        # go to purple ball
+        self.go_to_coords(2, purple_coords, wait=15)
+
+        # go down
+        self.motors[2][2].setPosition(1.15)
         self.wait(10)
-        test_coords = self.get_meters_from_pixels((0, 0))
-        self.go_to_coords(3, test_coords, wait=10)
+
+        # close holder
+        self.motors[2][3].setPosition(0)
+        self.wait(5)
+
+        # go up
+        self.motors[2][2].setPosition(5)
+        self.wait(10)
+
+        # go out of map and toss it
+        self.go_to_coords(2, (15, 5), wait=15)
+        self.motors[2][3].setPosition(0.4)
+        self.wait(5)
 
 
 def main():
     solver = Solver()
     solver.solve()
+
 
 main()
